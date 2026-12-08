@@ -149,7 +149,7 @@ export function CharacterDirectory({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-stretch">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-start">
         {filtered.map((c) => {
           const faction = factionsById.get(c.factionId);
           const originR = realitiesById.get(c.originRealityId);

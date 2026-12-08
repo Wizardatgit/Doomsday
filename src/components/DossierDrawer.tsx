@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -81,18 +81,6 @@ function getEntityDisplayName(ref: EntityRef): string {
     case 'thread':
       return threadsById.get(ref.id)?.title ?? ref.id;
   }
-}
-
-function getInitials(name: string): string {
-  const words = name
-    .replace(/\([^)]*\)/g, '')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  if (words.length >= 2) {
-    return `${words[0]![0] ?? ''}${words[1]![0] ?? ''}`.toUpperCase();
-  }
-  return (name.slice(0, 2) || 'MV').toUpperCase();
 }
 
 function SourceCitationsBlock({
@@ -216,7 +204,7 @@ function OriginalMarvelInset({
   );
 }
 
-/** Renders circular faction-tinted portrait medallions with lazy Wikipedia thumbnail enrichment. */
+/** Renders archival personnel roster cards with rectangular portrait frames and TVA crest fallbacks. */
 function CastMedallionGrid({
   heading,
   characterIds,
@@ -229,18 +217,17 @@ function CastMedallionGrid({
   emptyMessage?: string;
 }) {
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
-  const attemptedRef = useRef<Set<string>>(new Set());
+  const [failedIds, setFailedIds] = useState<Set<string>>(() => new Set());
+  const idsKey = characterIds.join('|');
 
   useEffect(() => {
     let active = true;
-    const missing = characterIds.filter(
-      (id) => !thumbs[id] && !attemptedRef.current.has(id) && charactersById.get(id)?.wikiPage,
-    );
-    if (missing.length === 0) return;
+    const ids = idsKey ? idsKey.split('|') : [];
+    const candidates = ids.filter((id) => Boolean(charactersById.get(id)?.wikiPage));
+    if (candidates.length === 0) return;
 
     Promise.all(
-      missing.map(async (id) => {
-        attemptedRef.current.add(id);
+      candidates.map(async (id) => {
         const page = charactersById.get(id)?.wikiPage;
         if (!page) return null;
         const url = await fetchWikiThumbnail(page);
@@ -262,7 +249,7 @@ function CastMedallionGrid({
     return () => {
       active = false;
     };
-  }, [characterIds, thumbs]);
+  }, [idsKey]);
 
   if (characterIds.length === 0) {
     return emptyMessage ? (
@@ -284,6 +271,7 @@ function CastMedallionGrid({
           const faction = factionsById.get(ch.factionId);
           const color = faction?.color ?? '#9a3412';
           const thumbUrl = thumbs[cId];
+          const showThumb = Boolean(thumbUrl && !failedIds.has(cId));
           return (
             <button
               key={cId}
@@ -291,24 +279,31 @@ function CastMedallionGrid({
               onClick={() => onNavigate({ kind: 'character', id: cId })}
               className="group flex items-center gap-2.5 rounded-xl border border-[#cbb895] bg-[#fffaf0] px-2.5 py-2 text-left hover:border-[#9a3412] hover:-translate-y-0.5 transition-all"
             >
-              {thumbUrl ? (
+              {showThumb ? (
                 <img
                   src={thumbUrl}
                   alt={ch.name}
                   referrerPolicy="no-referrer"
                   loading="lazy"
-                  className="w-10 h-10 rounded-full object-cover object-top shrink-0 border-2 bg-[#140f0c]"
-                  style={{ borderColor: color }}
+                  onError={() =>
+                    setFailedIds((prev) => {
+                      const next = new Set(prev);
+                      next.add(cId);
+                      return next;
+                    })
+                  }
+                  className="w-10 h-12 rounded-[3px] object-cover object-top shrink-0 border border-[#cbb895] bg-[#140f0c]"
+                  style={{ borderBottomColor: color, borderBottomWidth: '2px' }}
                 />
               ) : (
                 <span
-                  className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 text-xs font-bold text-[#faf3e3] border-2"
-                  style={{
-                    borderColor: color,
-                    background: `radial-gradient(circle at 35% 30%, ${color}, #140f0c)`,
-                  }}
+                  className="w-10 h-12 rounded-[3px] shrink-0 border bg-[#1b1511] flex flex-col items-center justify-center gap-0.5"
+                  style={{ borderColor: `${color}66` }}
                 >
-                  {getInitials(ch.name)}
+                  <FactionEmblemIcon emblem={faction?.emblem ?? 'tva'} color={color} className="w-4 h-4" />
+                  <span className="text-[7px] font-mono-code font-bold text-[#e6d5b5] leading-none">
+                    {ch.catalogCode}
+                  </span>
                 </span>
               )}
               <span className="min-w-0 flex-1">
@@ -1070,7 +1065,10 @@ export function DossierDrawer({
                     <div className="border-l-2 border-dashed pl-4 ml-2 space-y-2.5" style={{ borderColor: r.color }}>
                       {r.notableEvents.map((ev, i) => (
                         <div key={i} className="rounded-xl border border-[#cbb895] bg-[#fffaf0] p-3 text-xs text-[#1d1610] leading-relaxed">
-                          <span className="font-mono-code font-bold mr-1.5" style={{ color: r.color }}>
+                          <span
+                            className="font-mono-code font-bold mr-1.5 tva-accent-text"
+                            style={{ '--entity-accent': r.color } as CSSProperties}
+                          >
                             {String(i + 1).padStart(2, '0')} ·
                           </span>
                           {ev}
@@ -1337,7 +1335,10 @@ export function DossierDrawer({
                 {/* Red-String Visual Evidence Chain */}
                 {th.beats.length > 0 && (
                   <section aria-label="Red-String Evidence Chain" className="space-y-2.5">
-                    <h3 className="text-[11px] font-mono-code uppercase tracking-widest font-bold" style={{ color: accent }}>
+                    <h3
+                      className="text-[11px] font-mono-code uppercase tracking-widest font-bold tva-accent-text"
+                      style={{ '--entity-accent': accent } as CSSProperties}
+                    >
                       Red-String Evidence Chain
                     </h3>
                     <div className="border-l-2 border-dashed pl-4 ml-2 space-y-2.5" style={{ borderColor: accent }}>

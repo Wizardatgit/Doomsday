@@ -21,6 +21,81 @@
   --theory-plum: #7e22ce;
 }
 
+/* Theme 2: TVA Night Shift (Smoked Obsidian & Brass) */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --desk-bg: #120f0c;
+  --folder-bg: #1c1713;
+  --card-bg: #241e18;
+  --paper-border: #3b3024;
+  --cork-bg: #1a1510;
+  --cork-border: #5c4529;
+  --polaroid-bg: #221c16;
+  --polaroid-border: #46392a;
+  --track-bg: #2f261d;
+  --scroll-track: #1c1713;
+  --scroll-thumb: #544533;
+  --scroll-hover: #786246;
+  --ink-primary: #f3ead8;
+  --ink-muted: #c4b59e;
+  --tempad-bg: #0c0a08;
+  --tempad-brass: #d6a34f;
+  --accent-rust: #f0944d;
+  --phosphor-amber: #f59e0b;
+  --doom-emerald: #34d399;
+  --theory-plum: #c084fc;
+}
+
+/* Theme 3: Dr. Doom Latveria (Castle-Doom Obsidian-Pine & Emerald) */
+html[data-theme="doom"] {
+  color-scheme: dark;
+  --desk-bg: #07100d;
+  --folder-bg: #0e1a15;
+  --card-bg: #14241d;
+  --paper-border: #264538;
+  --cork-bg: #0a1511;
+  --cork-border: #2f5746;
+  --polaroid-bg: #12211b;
+  --polaroid-border: #2c4e40;
+  --track-bg: #1c342a;
+  --scroll-track: #0e1a15;
+  --scroll-thumb: #2b5242;
+  --scroll-hover: #3a705a;
+  --ink-primary: #ecfdf5;
+  --ink-muted: #a5ccc0;
+  --tempad-bg: #050b09;
+  --tempad-brass: #d6a34f;
+  --accent-rust: #34d399;
+  --phosphor-amber: #d6a34f;
+  --doom-emerald: #34d399;
+  --theory-plum: #c4b5fd;
+}
+
+/* Theme 4: Marvel Burst (Midnight Indigo + Comic Starburst & Halftone) */
+html[data-theme="marvel"] {
+  color-scheme: dark;
+  --desk-bg: #050414;
+  --folder-bg: #140f2b;
+  --card-bg: #1c1438;
+  --paper-border: #3c2b63;
+  --cork-bg: #110c24;
+  --cork-border: #5b3a8c;
+  --polaroid-bg: #1a1236;
+  --polaroid-border: #483278;
+  --track-bg: #271c4d;
+  --scroll-track: #140f2b;
+  --scroll-thumb: #4a3578;
+  --scroll-hover: #6c4ea8;
+  --ink-primary: #f8fafc;
+  --ink-muted: #cfc5e6;
+  --tempad-bg: #09061a;
+  --tempad-brass: #fb923c;
+  --accent-rust: #fb7185;
+  --phosphor-amber: #fb923c;
+  --doom-emerald: #34d399;
+  --theory-plum: #e879f9;
+}
+
 body {
   font-family: var(--font-sans);
   background-color: var(--desk-bg);
@@ -728,4 +803,386 @@ h1, h2, h3, .font-display {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #8d6a38;
+}
+
+/* Entity Accent Helpers (Light Mode native -> Dark Mode luminous AA lift) */
+.tva-accent-text {
+  color: var(--entity-accent);
+}
+
+.tva-accent-stamp {
+  border-color: var(--entity-accent);
+  color: var(--entity-accent);
+  background-color: color-mix(in srgb, var(--entity-accent) 12%, transparent);
+}
+
+/* ============================================================================
+   Shared Dark Mode Architecture (html[data-theme-mode="dark"])
+   Applies to Night Shift ("dark"), Dr. Doom Latveria ("doom"), and Marvel
+   Burst ("marvel") while preserving Warm Parchment Light Mode pixel-identical.
+   ============================================================================ */
+
+html[data-theme-mode="dark"] .tva-accent-text {
+  color: color-mix(in srgb, var(--entity-accent) 52%, #ffffff) !important;
+}
+
+html[data-theme-mode="dark"] .tva-accent-stamp {
+  color: color-mix(in srgb, var(--entity-accent) 48%, #ffffff) !important;
+  border-color: color-mix(in srgb, var(--entity-accent) 58%, #ffffff) !important;
+  background-color: color-mix(in srgb, var(--entity-accent) 22%, transparent) !important;
+}
+
+/* Per-Theme Dark Desk Canvases */
+html[data-theme="dark"] body {
+  background-color: var(--desk-bg);
+  color: var(--ink-primary);
+  background-image:
+    radial-gradient(ellipse at 54% 6%, rgba(214, 163, 79, 0.065) 0%, transparent 56%),
+    radial-gradient(ellipse at 50% 100%, rgba(0, 0, 0, 0.45) 0%, transparent 72%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E"),
+    linear-gradient(to right, rgba(214, 163, 79, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(214, 163, 79, 0.055) 1px, transparent 1px),
+    linear-gradient(to right, rgba(214, 163, 79, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(214, 163, 79, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 180px 180px, 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+}
+
+html[data-theme="doom"] body {
+  background-color: var(--desk-bg);
+  color: var(--ink-primary);
+  background-image:
+    radial-gradient(ellipse at 54% 0%, rgba(52, 211, 153, 0.11) 0%, transparent 56%),
+    radial-gradient(ellipse at 14% 92%, rgba(214, 163, 79, 0.065) 0%, transparent 54%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"),
+    linear-gradient(to right, rgba(52, 211, 153, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(52, 211, 153, 0.065) 1px, transparent 1px),
+    linear-gradient(to right, rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 180px 180px, 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+}
+
+html[data-theme="marvel"] body {
+  background-color: var(--desk-bg);
+  color: var(--ink-primary);
+  background-image:
+    radial-gradient(ellipse 68% 64% at 50% 48%, rgba(8, 6, 24, 0.90) 0%, rgba(12, 8, 30, 0.72) 56%, rgba(8, 5, 22, 0.45) 100%),
+    radial-gradient(circle, rgba(251, 113, 133, 0.20) 1.3px, transparent 1.4px),
+    repeating-conic-gradient(
+      from 12deg at 52% 40%,
+      rgba(225, 29, 72, 0.34) 0deg 10deg,
+      rgba(190, 24, 93, 0.10) 10deg 22deg,
+      rgba(249, 115, 22, 0.28) 22deg 30deg,
+      rgba(91, 33, 182, 0.34) 30deg 45deg
+    );
+  background-size: 100% 100%, 12px 12px, 100% 100%;
+}
+
+@media (min-width: 1024px) {
+  html[data-theme="marvel"] body {
+    background-attachment: fixed;
+  }
+}
+
+html[data-theme-mode="dark"] button:focus-visible,
+html[data-theme-mode="dark"] a:focus-visible,
+html[data-theme-mode="dark"] input:focus-visible,
+html[data-theme-mode="dark"] select:focus-visible,
+html[data-theme-mode="dark"] [tabindex]:focus-visible {
+  outline-color: var(--tempad-brass);
+}
+
+html[data-theme-mode="dark"] .tva-folder {
+  background-color: var(--folder-bg);
+  border-color: var(--paper-border);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.46),
+    inset 0 1px 0 rgba(255, 255, 255, 0.045);
+}
+
+html[data-theme-mode="dark"] .tva-sheet {
+  background-color: var(--card-bg);
+  border-color: var(--paper-border);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+html[data-theme-mode="dark"] .tva-corkboard {
+  background-color: var(--cork-bg);
+  background-image:
+    radial-gradient(rgba(214, 163, 79, 0.09) 1px, transparent 1px),
+    radial-gradient(rgba(120, 85, 46, 0.14) 1px, transparent 1px);
+  border-color: var(--cork-border);
+  box-shadow: inset 0 2px 16px rgba(0, 0, 0, 0.55), 0 8px 24px rgba(0, 0, 0, 0.44);
+}
+
+html[data-theme="doom"] .tva-corkboard {
+  background-image:
+    radial-gradient(rgba(52, 211, 153, 0.09) 1px, transparent 1px),
+    radial-gradient(rgba(214, 163, 79, 0.08) 1px, transparent 1px);
+}
+
+html[data-theme="marvel"] .tva-corkboard {
+  background-image:
+    radial-gradient(rgba(251, 113, 133, 0.12) 1px, transparent 1px),
+    radial-gradient(rgba(251, 146, 60, 0.09) 1px, transparent 1px);
+}
+
+html[data-theme-mode="dark"] .tva-polaroid,
+html[data-theme-mode="dark"] .tva-bg-polaroid {
+  background-color: var(--polaroid-bg);
+  border-color: var(--polaroid-border);
+  box-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.55),
+    0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme-mode="dark"] .tva-tape {
+  background-color: rgba(214, 163, 79, 0.28);
+  border-left-color: rgba(214, 163, 79, 0.42);
+  border-right-color: rgba(214, 163, 79, 0.42);
+}
+
+html[data-theme-mode="dark"] .tva-comic-corner::after {
+  background-image: radial-gradient(circle, rgba(214, 163, 79, 0.14) 1.2px, transparent 1.2px);
+}
+
+html[data-theme-mode="dark"] .tva-halftone-dot {
+  background-image: radial-gradient(circle, rgba(214, 163, 79, 0.14) 1.25px, transparent 1.25px);
+}
+
+html[data-theme-mode="dark"] .tva-halftone-teal {
+  background-image: radial-gradient(circle, rgba(52, 211, 153, 0.14) 1.35px, transparent 1.35px);
+}
+
+html[data-theme-mode="dark"] .tva-desk-stage[data-view='timeline'] {
+  background-color: rgba(214, 163, 79, 0.025);
+}
+
+html[data-theme-mode="dark"] .tva-desk-stage[data-view='realities'] {
+  background-color: rgba(124, 58, 237, 0.035);
+}
+
+html[data-theme-mode="dark"] .tva-desk-stage[data-view='threads'] {
+  background-color: rgba(240, 148, 77, 0.025);
+}
+
+html[data-theme-mode="dark"] .tva-desk-stage[data-view='factions'] {
+  background-color: rgba(52, 211, 153, 0.03);
+}
+
+html[data-theme-mode="dark"] .tva-desk-stage[data-view='dossiers'],
+html[data-theme-mode="dark"] .tva-desk-stage[data-view='pathfinder'] {
+  background-color: transparent;
+}
+
+/* Dark Scrollbars */
+html[data-theme-mode="dark"] ::-webkit-scrollbar-track {
+  background: var(--scroll-track);
+}
+html[data-theme-mode="dark"] ::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+}
+html[data-theme-mode="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-hover);
+}
+
+/* Archival Light-Hex -> Dark Theme Utility Bridge (all 3 dark themes) */
+html[data-theme-mode="dark"] .bg-\[\#fffaf0\],
+html[data-theme-mode="dark"] .bg-\[\#fffdf7\],
+html[data-theme-mode="dark"] .bg-\[\#fcf8ee\] {
+  background-color: var(--card-bg);
+}
+
+html[data-theme-mode="dark"] .bg-\[\#faf4e6\],
+html[data-theme-mode="dark"] .bg-\[\#f7efe0\],
+html[data-theme-mode="dark"] .bg-\[\#f4ebd4\],
+html[data-theme-mode="dark"] .bg-\[\#f4ebd9\],
+html[data-theme-mode="dark"] .bg-\[\#f3ead6\],
+html[data-theme-mode="dark"] .bg-\[\#efe3c8\] {
+  background-color: var(--folder-bg);
+}
+
+html[data-theme-mode="dark"] .bg-\[\#faf4e6\]\/60 {
+  background-color: color-mix(in srgb, var(--folder-bg) 78%, transparent);
+}
+
+html[data-theme-mode="dark"] .bg-\[\#f4ebd8\]\/65 {
+  background-color: color-mix(in srgb, var(--card-bg) 86%, transparent);
+}
+
+html[data-theme-mode="dark"] .bg-\[\#efe5d1\] {
+  background-color: var(--desk-bg);
+}
+
+html[data-theme-mode="dark"] .bg-\[\#e4d6bb\],
+html[data-theme-mode="dark"] .bg-\[\#e6d8be\],
+html[data-theme-mode="dark"] .bg-\[\#e6d7ba\] {
+  background-color: var(--track-bg);
+}
+
+/* Variant Note Sticky Notes & Amber Callouts */
+html[data-theme-mode="dark"] .bg-\[\#fef9c3\],
+html[data-theme-mode="dark"] .bg-\[\#fde68a\],
+html[data-theme-mode="dark"] .bg-\[\#fef3c7\]\/70 {
+  background-color: #2b2416;
+  color: #f5e6c4;
+  border-color: #d97706;
+}
+
+/* Release Lockdown Red Banner */
+html[data-theme-mode="dark"] .bg-\[\#fef2f2\] {
+  background-color: #2a1414;
+}
+
+html[data-theme-mode="dark"] .text-\[\#450a0a\] {
+  color: #fecaca;
+}
+
+html[data-theme-mode="dark"] .text-\[\#991b1b\],
+html[data-theme-mode="dark"] .text-\[\#b91c1c\],
+html[data-theme-mode="dark"] .hover\:text-\[\#991b1b\]:hover,
+html[data-theme-mode="dark"] .hover\:text-\[\#b91c1c\]:hover {
+  color: #fca5a5;
+}
+
+/* Primary & Lifted Muted Parchment Inks */
+html[data-theme-mode="dark"] .text-\[\#1d1610\],
+html[data-theme-mode="dark"] .text-\[\#302418\],
+html[data-theme-mode="dark"] .text-\[\#3f3122\],
+html[data-theme-mode="dark"] .text-\[\#433628\],
+html[data-theme-mode="dark"] .text-\[\#44403c\] {
+  color: var(--ink-primary);
+}
+
+html[data-theme-mode="dark"] .text-\[\#1d1610\]\/90 {
+  color: color-mix(in srgb, var(--ink-primary) 94%, transparent);
+}
+
+html[data-theme-mode="dark"] .text-\[\#1d1610\]\/85 {
+  color: color-mix(in srgb, var(--ink-primary) 88%, transparent);
+}
+
+html[data-theme-mode="dark"] .text-\[\#61503e\],
+html[data-theme-mode="dark"] .text-\[\#4a3b2c\],
+html[data-theme-mode="dark"] .text-\[\#5a4734\],
+html[data-theme-mode="dark"] .text-\[\#7c6953\],
+html[data-theme-mode="dark"] .text-\[\#57534e\] {
+  color: var(--ink-muted);
+}
+
+/* Crisp Checked Strikethrough Readability */
+html[data-theme-mode="dark"] .line-through {
+  color: #b8ab96 !important;
+}
+
+html[data-theme="doom"] .line-through {
+  color: #9dc5b8 !important;
+}
+
+html[data-theme="marvel"] .line-through {
+  color: #c5bae0 !important;
+}
+
+/* Warm Amber-Rust, Amber, Emerald, Theory Plum & Reality Blue Accents */
+html[data-theme-mode="dark"] .text-\[\#9a3412\],
+html[data-theme-mode="dark"] .text-\[\#92400e\],
+html[data-theme-mode="dark"] .text-\[\#c2410c\] {
+  color: var(--accent-rust);
+}
+
+html[data-theme-mode="dark"] .text-\[\#b45309\] {
+  color: #fbbf24;
+}
+
+html[data-theme-mode="dark"] .text-\[\#065f46\],
+html[data-theme-mode="dark"] .text-\[\#047857\] {
+  color: var(--doom-emerald);
+}
+
+html[data-theme-mode="dark"] .text-\[\#581c87\],
+html[data-theme-mode="dark"] .text-\[\#6b21a8\],
+html[data-theme-mode="dark"] .text-\[\#7e22ce\],
+html[data-theme-mode="dark"] .text-\[\#7c3aed\] {
+  color: var(--theory-plum);
+}
+
+html[data-theme-mode="dark"] .text-\[\#1d4ed8\],
+html[data-theme-mode="dark"] .text-\[\#1e40af\] {
+  color: #7dd3fc;
+}
+
+/* Settings Placeholders & Story Projector / Polaroid Micro-Labels */
+html[data-theme-mode="dark"] input::placeholder,
+html[data-theme-mode="dark"] textarea::placeholder {
+  color: var(--ink-muted);
+  opacity: 0.9;
+}
+
+html[data-theme-mode="dark"] .bg-\[\#261d17\] {
+  background-color: var(--card-bg);
+}
+
+html[data-theme-mode="dark"] .border-\[\#3d2e22\] {
+  border-color: var(--paper-border);
+}
+
+/* Hairlines & Dividers */
+html[data-theme-mode="dark"] .border-\[\#cbb895\],
+html[data-theme-mode="dark"] .border-\[\#d4c3a3\],
+html[data-theme-mode="dark"] .border-\[\#e1d4b9\],
+html[data-theme-mode="dark"] .border-\[\#d6c5a3\],
+html[data-theme-mode="dark"] .border-\[\#d7c7a7\],
+html[data-theme-mode="dark"] .border-\[\#d6c7aa\],
+html[data-theme-mode="dark"] .border-\[\#d6c6a5\],
+html[data-theme-mode="dark"] .border-\[\#d8c8ab\],
+html[data-theme-mode="dark"] .border-\[\#dfd2b8\],
+html[data-theme-mode="dark"] .border-\[\#bfa982\],
+html[data-theme-mode="dark"] .border-\[\#8c775c\] {
+  border-color: var(--paper-border);
+}
+
+html[data-theme-mode="dark"] .border-\[\#047857\],
+html[data-theme-mode="dark"] .border-\[\#065f46\] {
+  border-color: rgba(52, 211, 153, 0.58);
+}
+
+html[data-theme-mode="dark"] .border-\[\#7e22ce\] {
+  border-color: rgba(192, 132, 252, 0.58);
+}
+
+html[data-theme-mode="dark"] .border-\[\#1d4ed8\] {
+  border-color: rgba(125, 211, 252, 0.55);
+}
+
+html[data-theme-mode="dark"] .ring-\[\#efe5d1\] {
+  --tw-ring-color: var(--desk-bg);
+}
+
+/* Keep dark action buttons & sidebar cleanly separated in all 3 dark themes */
+html[data-theme-mode="dark"] .bg-\[\#1d1610\] {
+  border: 1px solid var(--paper-border);
+}
+
+html[data-theme-mode="dark"] .bg-\[\#1b1511\] {
+  background-color: var(--tempad-bg);
+}
+
+html[data-theme-mode="dark"] .hover\:text-\[\#1d1610\]:hover {
+  color: #ffffff;
+}
+
+html[data-theme-mode="dark"] .hover\:bg-\[\#e6d7ba\]:hover,
+html[data-theme-mode="dark"] .hover\:bg-\[\#fde68a\]:hover {
+  background-color: var(--track-bg);
+}
+
+html[data-theme-mode="dark"] .hover\:text-\[\#9a3412\]:hover,
+html[data-theme-mode="dark"] .group:hover .group-hover\:text-\[\#9a3412\] {
+  color: var(--accent-rust);
+}
+
+html[data-theme-mode="dark"] .hover\:border-\[\#b45309\]:hover,
+html[data-theme-mode="dark"] .hover\:border-\[\#9a3412\]:hover {
+  border-color: var(--tempad-brass);
 }

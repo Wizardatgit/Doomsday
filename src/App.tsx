@@ -6,18 +6,20 @@ import {
   Globe2,
   Home,
   Menu,
+  Moon,
   Network,
   Search,
   Settings,
   Shield,
   ShieldAlert,
   Sparkles,
+  Sun,
   Users,
   X,
 } from 'lucide-react';
 import { BEGINNER_12_IDS, TITLES, formatTitleWithYear, searchCatalog, titlesById } from './data/index.ts';
 import type { AppView } from './data/index.ts';
-import { resolveEscapeDismissal, useAppState } from './state/useAppState.ts';
+import { resolveEscapeDismissal, useAppState, type AppTheme } from './state/useAppState.ts';
 import { getDoomsdayCountdown } from './lib/releaseMode.ts';
 import { useDialogA11y } from './lib/useDialogA11y.ts';
 import { ImageLightboxProvider, TvaLogoMark } from './components/TvaArt.tsx';
@@ -41,6 +43,23 @@ const NAV_ITEMS: { id: AppView; label: string; icon: typeof Home; matchViews?: A
   { id: 'realities', label: 'Realities Atlas', icon: Globe2 },
 ];
 
+const THEME_OPTIONS: {
+  id: AppTheme;
+  label: string;
+  mobileTag: string;
+  swatch: string;
+}[] = [
+  { id: 'light', label: 'Parchment', mobileTag: 'LIGHT', swatch: '#efe5d1' },
+  { id: 'dark', label: 'Night Shift', mobileTag: 'NIGHT', swatch: '#d6a34f' },
+  { id: 'doom', label: 'Latveria', mobileTag: 'DOOM', swatch: '#34d399' },
+  {
+    id: 'marvel',
+    label: 'Marvel Burst',
+    mobileTag: 'BURST',
+    swatch: 'conic-gradient(#e11d48, #f97316, #6d28d9, #e11d48)',
+  },
+];
+
 export function App() {
   const {
     activeView,
@@ -57,6 +76,7 @@ export function App() {
     watchedSet,
     spoilerShield,
     showTheories,
+    theme,
     tmdbApiKey,
     welcomeExpanded,
     timelinePreset,
@@ -65,6 +85,8 @@ export function App() {
     markEraWatched,
     toggleSpoilerShield,
     toggleTheories,
+    setTheme,
+    cycleTheme,
     setTmdbApiKey,
     toggleWelcomeExpanded,
     openBeginnerWatchPath,
@@ -389,59 +411,93 @@ export function App() {
       </div>
 
       {/* Physical Rocker Switch Bank */}
-      <div className="mt-auto shrink-0 space-y-1.5 border-t border-[#3a2c22] pt-2">
-        <div className="text-[10px] font-mono-code uppercase tracking-widest text-[#d6a34f]">
-          SECURITY SWITCHES
+      <div className="mt-auto shrink-0 space-y-2 border-t border-[#3a2c22] pt-2">
+        <div className="space-y-1">
+          <div className="text-[10px] font-mono-code uppercase tracking-widest text-[#e5c17b] font-semibold">
+            DESK THEME
+          </div>
+          <div role="group" aria-label="Desk theme selector" className="grid grid-cols-2 gap-1">
+            {THEME_OPTIONS.map((opt) => {
+              const active = theme === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setTheme(opt.id)}
+                  aria-pressed={active}
+                  className={`flex items-center gap-1.5 rounded border px-2 py-1 text-[10px] font-mono-code font-semibold transition-colors ${
+                    active
+                      ? 'border-[#34d399] bg-[#1e2721] text-[#fffaf0]'
+                      : 'border-[#3c2d22] bg-[#120d09] text-[#e0cfb0] hover:border-[#d6a34f]'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="w-2.5 h-2.5 rounded-full shrink-0 border border-white/25"
+                    style={{ background: opt.swatch }}
+                  />
+                  <span className="truncate">{opt.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <button
-          type="button"
-          onClick={toggleSpoilerShield}
-          aria-pressed={spoilerShield}
-          className={`w-full flex items-center justify-between rounded border px-2.5 py-1.5 text-[11px] font-mono-code font-semibold transition-colors ${
-            spoilerShield
-              ? 'border-amber-400 bg-amber-500 text-black'
-              : 'border-[#3c2d22] bg-[#120d09] text-[#e0cfb0] hover:border-[#c58f36]'
-          }`}
-          title="Hide summaries and character beats for unwatched titles"
-        >
-          <span className="flex items-center gap-1.5">
-            <ShieldAlert className="w-3.5 h-3.5" />
-            REDACT UNWATCHED
-          </span>
-          <span>{spoilerShield ? 'ON' : 'OFF'}</span>
-        </button>
+        <div className="space-y-1.5 pt-1 border-t border-[#2a2018]">
+          <div className="text-[10px] font-mono-code uppercase tracking-widest text-[#e5c17b] font-semibold">
+            SECURITY SWITCHES
+          </div>
 
-        <button
-          type="button"
-          onClick={toggleTheories}
-          aria-pressed={showTheories}
-          className={`w-full flex items-center justify-between rounded border px-2.5 py-1.5 text-[11px] font-mono-code font-semibold transition-colors ${
-            showTheories
-              ? 'border-purple-400 bg-purple-600/30 text-purple-200'
-              : 'border-[#3c2d22] bg-[#120d09] text-[#e0cfb0] hover:border-[#c58f36]'
-          }`}
-          title="Toggle unconfirmed theory layer"
-        >
-          <span className="flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5" />
-            THEORY LAYER
-          </span>
-          <span>{showTheories ? 'ON' : 'OFF'}</span>
-        </button>
+          <button
+            type="button"
+            onClick={toggleSpoilerShield}
+            aria-pressed={spoilerShield}
+            className={`w-full flex items-center justify-between rounded border px-2.5 py-1.5 text-[11px] font-mono-code font-semibold transition-colors ${
+              spoilerShield
+                ? 'border-amber-400 bg-amber-500 text-black'
+                : 'border-[#3c2d22] bg-[#120d09] text-[#e0cfb0] hover:border-[#c58f36]'
+            }`}
+            title="Hide summaries and character beats for unwatched titles"
+          >
+            <span className="flex items-center gap-1.5">
+              <ShieldAlert className="w-3.5 h-3.5" />
+              REDACT UNWATCHED
+            </span>
+            <span>{spoilerShield ? 'ON' : 'OFF'}</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setSettingsOpen(true)}
-          className="w-full flex items-center justify-center gap-1.5 rounded border border-[#3c2d22] bg-[#241b15] px-2.5 py-1.5 text-[11px] font-mono-code text-[#e5a93b] hover:border-[#f59e0b]"
-        >
-          <Settings className="w-3.5 h-3.5" /> Settings &amp; JSON Backup
-        </button>
+          <button
+            type="button"
+            onClick={toggleTheories}
+            aria-pressed={showTheories}
+            className={`w-full flex items-center justify-between rounded border px-2.5 py-1.5 text-[11px] font-mono-code font-semibold transition-colors ${
+              showTheories
+                ? 'border-purple-400 bg-purple-600/30 text-purple-200'
+                : 'border-[#3c2d22] bg-[#120d09] text-[#e0cfb0] hover:border-[#c58f36]'
+            }`}
+            title="Toggle unconfirmed theory layer"
+          >
+            <span className="flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5" />
+              THEORY LAYER
+            </span>
+            <span>{showTheories ? 'ON' : 'OFF'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSettingsOpen(true)}
+            className="w-full flex items-center justify-center gap-1.5 rounded border border-[#3c2d22] bg-[#241b15] px-2.5 py-1.5 text-[11px] font-mono-code text-[#e5a93b] hover:border-[#f59e0b]"
+          >
+            <Settings className="w-3.5 h-3.5" /> Settings &amp; JSON Backup
+          </button>
+        </div>
       </div>
     </div>
   );
 
   const isFullBleedGraph = activeView === 'graph';
+  const activeThemeMeta = THEME_OPTIONS.find((opt) => opt.id === theme) ?? THEME_OPTIONS[0]!;
 
   return (
     <ImageLightboxProvider>
@@ -633,6 +689,23 @@ export function App() {
           <span className="text-sm font-bold font-display">TVA Doomsday Desk</span>
         </button>
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={cycleTheme}
+            aria-label={`Switch theme, current: ${activeThemeMeta.label}`}
+            className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[10px] font-mono-code font-bold border ${
+              theme !== 'light'
+                ? 'border-[#d6a34f] bg-[#241b12] text-[#f5d58e]'
+                : 'border-[#3c2d22] bg-[#2a2018] text-[#e6d5b5]'
+            }`}
+          >
+            {theme === 'light' ? (
+              <Sun className="w-3.5 h-3.5 text-[#f59e0b]" />
+            ) : (
+              <Moon className="w-3.5 h-3.5 text-[#d6a34f]" />
+            )}
+            <span>{activeThemeMeta.mobileTag}</span>
+          </button>
           <button
             type="button"
             onClick={toggleSpoilerShield}

@@ -261,7 +261,7 @@ export function CommandHub({
       </section>
 
       {/* Asymmetric Top Desk Spread: Left Master Manila Folder + Right Pinned Polaroid Mugshots */}
-      <section className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+      <section className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         <div className="xl:col-span-5 tva-folder rounded-md p-5 flex flex-col justify-between gap-4">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -344,7 +344,7 @@ export function CommandHub({
 
         {/* Right: Pinned Polaroid Evidence Mugshots */}
         <div className="xl:col-span-7 flex flex-col">
-          <div className="tva-folder rounded-md p-5 flex flex-col gap-4 h-full">
+          <div className="tva-folder rounded-md p-5 flex flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#cbb895] pb-3">
               <div>
                 <span className="text-[10px] font-mono-code uppercase tracking-widest text-[#9a3412] font-bold">

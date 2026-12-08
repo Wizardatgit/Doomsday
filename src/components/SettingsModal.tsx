@@ -144,7 +144,7 @@ export function SettingsModal({
                 type="button"
                 onClick={handleTextImport}
                 disabled={!importText.trim()}
-                className="rounded border border-[#cbb895] bg-[#fffaf0] px-3 py-1.5 text-xs font-mono-code font-semibold text-[#b45309] hover:border-[#b45309] disabled:opacity-40"
+                className="rounded border border-[#cbb895] bg-[#fffaf0] px-3 py-1.5 text-xs font-mono-code font-semibold text-[#b45309] hover:border-[#b45309] disabled:opacity-65 disabled:cursor-not-allowed"
               >
                 Import
               </button>

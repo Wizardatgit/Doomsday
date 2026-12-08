@@ -617,3 +617,64 @@ test('ConnectionGraph exports 7 verified Doom backdrops, CSP allows Marvel and W
     '.tva-desk-stage base background-color must remain transparent',
   );
 });
+
+test('4-theme system tokens, App theme switcher, getThemeMode helper, and DossierDrawer archival crest frames are intact', async () => {
+  const { App } = await vite.ssrLoadModule('/src/App.tsx');
+  const { DossierDrawer } = await vite.ssrLoadModule('/src/components/DossierDrawer.tsx');
+  const { VALID_THEMES, getThemeMode } = await vite.ssrLoadModule('/src/state/useAppState.ts');
+
+  assert.deepEqual([...VALID_THEMES], ['light', 'dark', 'doom', 'marvel']);
+  assert.equal(getThemeMode('light'), 'light');
+  assert.equal(getThemeMode('dark'), 'dark');
+  assert.equal(getThemeMode('doom'), 'dark');
+  assert.equal(getThemeMode('marvel'), 'dark');
+
+  const appHtml = renderToStaticMarkup(React.createElement(App));
+  for (const themeLabel of ['Parchment', 'Night Shift', 'Latveria', 'Marvel Burst']) {
+    assert.ok(appHtml.includes(themeLabel), `App Desk Theme selector missing "${themeLabel}" button`);
+  }
+  assert.match(
+    appHtml,
+    /aria-label="Switch theme, current: Parchment"/,
+    'App mobile header must render the accessible theme cycle button',
+  );
+
+  const css = fs.readFileSync(path.join(process.cwd(), 'src', 'index.css'), 'utf8');
+  assert.match(css, /html\[data-theme="dark"\]\s*\{/);
+  assert.match(css, /html\[data-theme="doom"\]\s*\{/);
+  assert.match(css, /html\[data-theme="marvel"\]\s*\{/);
+  assert.match(css, /html\[data-theme-mode="dark"\]/);
+  assert.match(css, /\.tva-accent-stamp\s*\{/);
+  assert.match(css, /\.tva-accent-text\s*\{/);
+  assert.match(css, /--desk-bg:\s*#120f0c;/);
+  assert.match(css, /--folder-bg:\s*#1c1713;/);
+  assert.match(css, /\.tva-desk-stage\s*\{\s*background-color:\s*transparent;/);
+  const reducedBlocks = [...css.matchAll(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([\s\S]*?\n)\}/g)];
+  assert.ok(reducedBlocks.length >= 2, 'src/index.css must retain both reduced-motion blocks');
+
+  for (const selected of [
+    { kind: 'reality' as const, id: 'earth-10005' },
+    { kind: 'title' as const, id: 'avengers-doomsday' },
+  ]) {
+    const html = renderToStaticMarkup(
+      React.createElement(DossierDrawer, {
+        selected,
+        onClose: () => {},
+        onSelect: () => {},
+        onFocusGraph: () => {},
+        onTracePath: () => {},
+        watchedSet: new Set<string>(),
+        onToggleWatched: () => {},
+        spoilerShield: false,
+        showTheories: false,
+        tmdbApiKey: '',
+      }),
+    );
+
+    assert.match(html, /w-10 h-12 rounded-\[3px\]/, `DossierDrawer(${selected.id}) must render rectangular archival frames`);
+    assert.match(html, /rounded-\[3px\][^>]*bg-\[#1b1511\][^>]*>[\s\S]*?<svg\b/, `DossierDrawer(${selected.id}) must render FactionEmblemIcon SVG inside crest plate`);
+    assert.doesNotMatch(html, /w-10 h-10 rounded-full/, `DossierDrawer(${selected.id}) must not render circular monogram avatars`);
+    assert.doesNotMatch(html, /radial-gradient\(circle at 35% 30%/, `DossierDrawer(${selected.id}) must not render shiny gradient monogram bubbles`);
+    assertNoNestedButtons(html, `DossierDrawer(${selected.kind}:${selected.id})`);
+  }
+});

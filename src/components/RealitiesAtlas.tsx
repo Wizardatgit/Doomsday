@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { ArrowRight, ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
 import {
   CHARACTERS,
@@ -127,7 +127,7 @@ export function RealitiesAtlas({
           title={`Key Places Mentioned Across the Lore (${ICONIC_PLACES.length})`}
           accentColor="#c2410c"
         />
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-start">
           {ICONIC_PLACES.map((place) => {
             const reality = realitiesById.get(place.realityId);
             const isOpen = expandedPlaces.has(place.id);
@@ -155,8 +155,8 @@ export function RealitiesAtlas({
                       e.stopPropagation();
                       onSelect({ kind: 'reality', id: place.realityId });
                     }}
-                    className="text-[11px] font-mono-code font-bold hover:underline shrink-0"
-                    style={{ color: reality?.color }}
+                    className="text-[11px] font-mono-code font-bold hover:underline shrink-0 tva-accent-text"
+                    style={{ '--entity-accent': reality?.color ?? '#9a3412' } as CSSProperties}
                   >
                     {reality?.code}
                   </button>
@@ -252,7 +252,7 @@ export function RealitiesAtlas({
           title={`Documented Cross-Universe Jumps (${crossUniverseHops.length})`}
           accentColor="#9a3412"
         />
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 items-start">
           {crossUniverseHops.map((c) => {
             const fromR = realitiesById.get(c.originRealityId);
             const toR = realitiesById.get(c.currentRealityId);
@@ -273,9 +273,19 @@ export function RealitiesAtlas({
                   {c.name}
                 </button>
                 <div className="flex items-center gap-1.5 text-xs font-mono-code font-bold">
-                  <span style={{ color: fromR?.color }}>{fromR?.code}</span>
+                  <span
+                    className="tva-accent-text"
+                    style={{ '--entity-accent': fromR?.color ?? '#9a3412' } as CSSProperties}
+                  >
+                    {fromR?.code}
+                  </span>
                   <ArrowRight className="w-3.5 h-3.5 text-[#c2410c]" />
-                  <span style={{ color: toR?.color }}>{toR?.code}</span>
+                  <span
+                    className="tva-accent-text"
+                    style={{ '--entity-accent': toR?.color ?? '#9a3412' } as CSSProperties}
+                  >
+                    {toR?.code}
+                  </span>
                 </div>
                 <Redactable titleIds={[c.lastSeenTitleId]} watchedSet={watchedSet} spoilerShield={spoilerShield}>
                   <p className="text-[11px] text-[#61503e] line-clamp-1">{c.lastKnownStatus}</p>
@@ -295,7 +305,7 @@ export function RealitiesAtlas({
           title={`Tracked Multiverse Realities (${filteredRealities.length}${statusFilter !== 'all' ? ` of ${REALITIES.length}` : ''})`}
           accentColor="#0369a1"
         />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
           {filteredRealities.map((r) => {
             const anchor = r.anchorBeingId ? charactersById.get(r.anchorBeingId) : null;
             const titleCount = TITLES.filter((t) => t.realityId === r.id).length;

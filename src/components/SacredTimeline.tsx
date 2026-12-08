@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useMemo, useState, type CSSProperties } from 'react';
 import { CheckSquare, Compass, Filter, LayoutGrid, List, RotateCcw, Square } from 'lucide-react';
 import { BEGINNER_12_IDS, TITLES, getCharacterChipLabel, realitiesById } from '../data/index.ts';
 import type { EntityRef, TitleEra } from '../data/types.ts';
@@ -421,7 +421,10 @@ export function SacredTimeline({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="tva-ink-stamp tva-stamp-angled" style={{ borderColor: color, color }}>
+                      <span
+                        className="tva-ink-stamp tva-stamp-angled tva-accent-stamp"
+                        style={{ '--entity-accent': color } as CSSProperties}
+                      >
                         {reality?.code}
                       </span>
                       <span

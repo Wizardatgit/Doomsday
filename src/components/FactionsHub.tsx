@@ -268,7 +268,11 @@ export function FactionsHub({
 
                 {/* Expanded Full-Width Two-Column Polaroid Roster */}
                 {isExpanded && (
-                  <div className="pt-3 border-t border-[#cbb895] grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div
+                    className={`pt-3 border-t border-[#cbb895] grid gap-3 ${
+                      members.length === 1 ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2 items-start'
+                    }`}
+                  >
                     {members.map((c) => {
                       const currentR = realitiesById.get(c.currentRealityId);
                       return (
