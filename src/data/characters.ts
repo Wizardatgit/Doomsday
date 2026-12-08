@@ -24,7 +24,7 @@ export const CHARACTERS: Character[] = [
     confidence: 'official',
     sources: [
       { label: 'Marvel.com - Avengers: Doomsday', url: 'https://www.marvel.com/movies/avengers-doomsday' },
-      { label: 'Wikipedia - The Fantastic Four: First Steps', url: 'https://en.wikipedia.org/wiki/The_Fantastic_Four:_First_Steps' },
+      { label: 'Marvel.com - The Fantastic Four: First Steps', url: 'https://www.marvel.com/movies/the-fantastic-four-first-steps' },
     ],
     journey: [
       {
@@ -101,7 +101,6 @@ export const CHARACTERS: Character[] = [
     confidence: 'official',
     sources: [
       { label: 'Marvel.com - Avengers: Doomsday', url: 'https://www.marvel.com/movies/avengers-doomsday' },
-      { label: 'Wikipedia - Avengers: Doomsday', url: 'https://en.wikipedia.org/wiki/Avengers:_Doomsday' },
     ],
     journey: [
       { titleId: 'captain-america-first-avenger', beat: 'Takes the Super Soldier Serum and crashes into Arctic ice in 1945.' },
@@ -1422,7 +1421,6 @@ export const CHARACTERS: Character[] = [
     sources: [
       { label: 'Marvel.com - The Punisher: One Last Kill', url: 'https://www.marvel.com/tv-shows/the-punisher-one-last-kill/1' },
       { label: 'Marvel.com - Spider-Man: Brand New Day', url: 'https://www.marvel.com/movies/spider-man-brand-new-day' },
-      { label: 'Wikipedia - The Punisher: One Last Kill', url: 'https://en.wikipedia.org/wiki/The_Punisher:_One_Last_Kill' },
     ],
     journey: [
       { titleId: 'daredevil-saga', beat: 'Emerges in Hell’s Kitchen and crosses paths with Matt Murdock.' },
@@ -1455,7 +1453,6 @@ export const CHARACTERS: Character[] = [
     confidence: 'official',
     sources: [
       { label: 'Marvel.com - Spider-Man: Brand New Day', url: 'https://www.marvel.com/movies/spider-man-brand-new-day' },
-      { label: 'Wikipedia - Spider-Man: Brand New Day', url: 'https://en.wikipedia.org/wiki/Spider-Man:_Brand_New_Day' },
     ],
     journey: [
       { titleId: 'spider-man-brand-new-day', beat: 'Unleashes erratic telepathy across New York, drawing Peter Parker into confrontation.' },
@@ -1498,7 +1495,6 @@ export const CHARACTERS: Character[] = [
     wikiPage: "Vision_(Marvel_Cinematic_Universe)",
     confidence: 'official',
     sources: [
-      { label: 'Wikipedia - VisionQuest', url: 'https://en.wikipedia.org/wiki/VisionQuest' },
       { label: 'Marvel.com - VisionQuest', url: 'https://www.marvel.com/tv-shows/visionquest/1' },
     ],
     journey: [

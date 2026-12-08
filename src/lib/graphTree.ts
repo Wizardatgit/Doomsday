@@ -281,3 +281,233 @@ export function getVisibleTreeEdges(
 ): GraphEdge[] {
   return graph.edges.filter((e) => visibleKeys.has(e.fromKey) && visibleKeys.has(e.toKey));
 }
+
+export interface StoryMapPreset {
+  id: string;
+  label: string;
+  summary: string;
+  centerKey: string;
+  nodeKeys: string[];
+}
+
+export const STORY_MAPS: StoryMapPreset[] = [
+  {
+    id: 'colliding-worlds',
+    label: '4 Colliding Worlds',
+    summary: 'How Earth-616, Earth-828, Fox X-Men, and Loki’s TVA crash into Avengers: Doomsday.',
+    centerKey: 'title:avengers-doomsday',
+    nodeKeys: [
+      'reality:earth-616',
+      'reality:earth-828',
+      'reality:earth-10005',
+      'reality:tva',
+      'character:doctor-doom',
+      'character:loki',
+      'character:reed-richards',
+      'character:cyclops',
+    ],
+  },
+  {
+    id: 'doom-targets',
+    label: "Doom's Targets",
+    summary: 'Who Victor von Doom targets first and why Franklin Richards & Steve Rogers matter.',
+    centerKey: 'character:doctor-doom',
+    nodeKeys: [
+      'character:franklin-richards',
+      'character:steve-rogers',
+      'character:loki',
+      'character:reed-richards',
+      'reality:earth-828',
+      'title:fantastic-four-first-steps',
+      'title:avengers-doomsday',
+    ],
+  },
+  {
+    id: 'xmen-rift',
+    label: 'How X-Men Cross Over',
+    summary: 'Monica Rambeau’s spacetime rift and Void survivors pulling Earth-10005 into the MCU.',
+    centerKey: 'character:monica-rambeau',
+    nodeKeys: [
+      'title:the-marvels',
+      'character:beast',
+      'character:professor-x',
+      'character:cyclops',
+      'character:deadpool',
+      'character:wolverine',
+      'character:gambit',
+      'reality:earth-10005',
+    ],
+  },
+  {
+    id: 'earth-616-teams',
+    label: 'Earth-616 Rival Teams',
+    summary: "Sam Wilson's Avengers, New Avengers at Watchtower, and Wakanda's alliance before impact.",
+    centerKey: 'reality:earth-616',
+    nodeKeys: [
+      'character:sam-wilson',
+      'character:yelena-belova',
+      'character:bucky-barnes',
+      'character:shuri',
+      'character:namor',
+      'title:captain-america-brave-new-world',
+      'title:thunderbolts',
+      'character:sentry',
+    ],
+  },
+];
+
+/** Places a single focus node at center (700, 440) and up to 8 neighbors in a clean orbital ring. */
+export function computeRadialFocusLayout(
+  centerKey: string,
+  neighborKeys: readonly string[],
+  graph: UnifiedGraph,
+): TreePosition[] {
+  const cx = 700;
+  const cy = 440;
+  const centerNode = graph.nodes.get(centerKey);
+  if (!centerNode) return [];
+
+  const result: TreePosition[] = [{ node: centerNode, x: cx, y: cy }];
+  const uniqueNeighbors = Array.from(new Set(neighborKeys))
+    .filter((k) => k !== centerKey && graph.nodes.has(k))
+    .slice(0, 8);
+
+  const rx = 430;
+  const ry = 255;
+  uniqueNeighbors.forEach((key, idx) => {
+    const node = graph.nodes.get(key);
+    if (!node) return;
+    const angle = (idx / Math.max(1, uniqueNeighbors.length)) * Math.PI * 2 - Math.PI / 2;
+    const x = Math.min(1280, Math.max(120, Math.round(cx + Math.cos(angle) * rx)));
+    const y = Math.min(790, Math.max(90, Math.round(cy + Math.sin(angle) * ry)));
+    result.push({ node, x, y });
+  });
+
+  return result;
+}
+
+export interface CascadeNodeSlot {
+  node: GraphNode;
+  x: number;
+  y: number;
+  tier: 'trail' | 'active' | 'child';
+  index: number;
+}
+
+/** Places a 3-tier piano-like rising cascade (trail top, active center, child arc below) in 1400x880 space. */
+export function computeRisingCascadeLayout(
+  trailKeys: readonly string[],
+  activeKey: string,
+  childKeys: readonly string[],
+  awakened: boolean,
+  graph: UnifiedGraph,
+): CascadeNodeSlot[] {
+  const activeNode = graph.nodes.get(activeKey);
+  if (!activeNode) return [];
+
+  if (!awakened) {
+    return [{ node: activeNode, x: 700, y: 440, tier: 'active', index: 0 }];
+  }
+
+  const slots: CascadeNodeSlot[] = [];
+  const seen = new Set<string>([activeKey]);
+
+  // Top Rewind Trail (at most last 3 ancestors, y = 148, 230px spacing centered on x = 700)
+  const validTrail: GraphNode[] = [];
+  for (const key of trailKeys.slice(-3)) {
+    if (seen.has(key)) continue;
+    const node = graph.nodes.get(key);
+    if (!node) continue;
+    seen.add(key);
+    validTrail.push(node);
+  }
+  const trailStartX = 700 - ((validTrail.length - 1) * 230) / 2;
+  validTrail.forEach((node, idx) => {
+    slots.push({
+      node,
+      x: Math.round(trailStartX + idx * 230),
+      y: 148,
+      tier: 'trail',
+      index: idx,
+    });
+  });
+
+  // Active focal droplet
+  slots.push({
+    node: activeNode,
+    x: 700,
+    y: 382,
+    tier: 'active',
+    index: 0,
+  });
+
+  // Next Wave Children (at most 5, evenly spread across x = 240..1160 with >= 205px min gap, arched y = 635..670)
+  const validChildren: GraphNode[] = [];
+  for (const key of childKeys) {
+    if (validChildren.length >= 5) break;
+    if (seen.has(key)) continue;
+    const node = graph.nodes.get(key);
+    if (!node) continue;
+    seen.add(key);
+    validChildren.push(node);
+  }
+
+  const count = validChildren.length;
+  if (count === 1) {
+    slots.push({
+      node: validChildren[0]!,
+      x: 700,
+      y: 665,
+      tier: 'child',
+      index: 0,
+    });
+  } else if (count > 1) {
+    const step = Math.min(280, Math.max(205, Math.floor(920 / (count - 1))));
+    const childStartX = 700 - ((count - 1) * step) / 2;
+    validChildren.forEach((node, idx) => {
+      const norm = (idx / (count - 1)) * 2 - 1;
+      const x = Math.min(1160, Math.max(240, Math.round(childStartX + idx * step)));
+      const y = Math.round(670 - 35 * norm * norm);
+      slots.push({
+        node,
+        x,
+        y,
+        tier: 'child',
+        index: idx,
+      });
+    });
+  }
+
+  return slots;
+}
+
+/** Builds a quadratic Bezier path from a to b offset along the perpendicular normal, plus exact midpoint. */
+export function computeCurvedEdgePath(
+  a: { x: number; y: number },
+  b: { x: number; y: number },
+  bend = 0,
+): { d: string; midX: number; midY: number } {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len;
+  const ny = dx / len;
+  const cx = (a.x + b.x) / 2 + nx * bend;
+  const cy = (a.y + b.y) / 2 + ny * bend;
+  const midX = 0.25 * a.x + 0.5 * cx + 0.25 * b.x;
+  const midY = 0.25 * a.y + 0.5 * cy + 0.25 * b.y;
+  return {
+    d: `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`,
+    midX,
+    midY,
+  };
+}
+
+/** Scales energy beam travel time smoothly with Euclidean distance, clamped to [960, 1280] ms. */
+export function computeBeamDurationMs(
+  a: { x: number; y: number },
+  b: { x: number; y: number },
+): number {
+  const dist = Math.hypot(b.x - a.x, b.y - a.y);
+  return Math.round(Math.min(1280, Math.max(960, 960 + (dist / 850) * 320)));
+}

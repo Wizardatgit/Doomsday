@@ -12,8 +12,28 @@ import type { TitleEra } from '../data/types.ts';
 import { parseImportedWatchlist, serializeWatchlistBackup } from '../lib/spoiler.ts';
 
 const STORAGE_KEY = 'tva-doomsday-state-v1';
+export const THEME_STORAGE_KEY = 'tva_theme_v1';
+
+export type AppTheme = 'light' | 'dark' | 'doom' | 'marvel';
+export const VALID_THEMES: readonly AppTheme[] = ['light', 'dark', 'doom', 'marvel'];
+
+export function getThemeMode(theme: AppTheme): 'light' | 'dark' {
+  return theme === 'light' ? 'light' : 'dark';
+}
 
 export type TimelinePreset = 'all' | 'beginner' | 'essential' | 'key';
+
+function readInitialTheme(): AppTheme {
+  try {
+    const raw = localStorage.getItem(THEME_STORAGE_KEY);
+    if (raw && (VALID_THEMES as readonly string[]).includes(raw)) {
+      return raw as AppTheme;
+    }
+    return 'light';
+  } catch {
+    return 'light';
+  }
+}
 
 interface StoredState {
   watchedIds: string[];
@@ -101,6 +121,7 @@ function readInitialUrl(): { view: AppView; selected: EntityRef | null } {
 
 export function useAppState() {
   const [stored, setStored] = useState<StoredState>(readInitialStorage);
+  const [theme, setTheme] = useState<AppTheme>(readInitialTheme);
   const initialUrl = useMemo(readInitialUrl, []);
   const [activeView, setActiveView] = useState<AppView>(initialUrl.view);
   const [selectedEntity, setSelectedEntity] = useState<EntityRef | null>(initialUrl.selected);
@@ -116,6 +137,16 @@ export function useAppState() {
       // Ignore storage quota errors
     }
   }, [stored]);
+
+  useEffect(() => {
+    try {
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.dataset.themeMode = getThemeMode(theme);
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore SSR or storage quota errors
+    }
+  }, [theme]);
 
   useEffect(() => {
     try {
@@ -164,6 +195,13 @@ export function useAppState() {
 
   const toggleTheories = useCallback(() => {
     setStored((prev) => ({ ...prev, showTheories: !prev.showTheories }));
+  }, []);
+
+  const cycleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const idx = VALID_THEMES.indexOf(prev);
+      return VALID_THEMES[(idx + 1) % VALID_THEMES.length]!;
+    });
   }, []);
 
   const setTmdbApiKey = useCallback((tmdbApiKey: string) => {
@@ -237,6 +275,7 @@ export function useAppState() {
     watchedSet,
     spoilerShield: stored.spoilerShield,
     showTheories: stored.showTheories,
+    theme,
     tmdbApiKey: stored.tmdbApiKey,
     welcomeExpanded: stored.welcomeExpanded,
     timelinePreset,
@@ -245,6 +284,8 @@ export function useAppState() {
     markEraWatched,
     toggleSpoilerShield,
     toggleTheories,
+    setTheme,
+    cycleTheme,
     setTmdbApiKey,
     toggleWelcomeExpanded,
     openBeginnerWatchPath,

@@ -179,20 +179,20 @@ export function StoryProjector({
               type="button"
               onClick={() => setAutoPlay((v) => !v)}
               aria-pressed={autoPlay}
-              className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-mono-code font-bold border transition-colors ${
+              className={`inline-flex items-center gap-1 rounded px-2.5 py-1.5 min-h-[34px] text-[11px] font-mono-code font-bold border transition-colors ${
                 autoPlay
                   ? 'bg-[#b45309] text-white border-[#9a3412]'
                   : 'bg-[#fffaf0] text-[#61503e] border-[#cbb895] hover:border-[#b45309] hover:text-[#1d1610]'
               }`}
             >
-              {autoPlay ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+              {autoPlay ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
               {autoPlay ? 'Pause' : 'Auto'}
             </button>
             <button
               type="button"
               onClick={() => stepSlide(-1)}
               aria-label="Previous story slide"
-              className="rounded border border-[#cbb895] bg-[#fffaf0] p-1.5 text-[#1d1610] hover:border-[#b45309]"
+              className="inline-flex items-center justify-center rounded border border-[#cbb895] bg-[#fffaf0] min-h-[34px] min-w-[34px] p-1.5 text-[#1d1610] hover:border-[#b45309]"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -200,7 +200,7 @@ export function StoryProjector({
               type="button"
               onClick={() => stepSlide(1)}
               aria-label="Next story slide"
-              className="rounded border border-[#cbb895] bg-[#fffaf0] p-1.5 text-[#1d1610] hover:border-[#b45309]"
+              className="inline-flex items-center justify-center rounded border border-[#cbb895] bg-[#fffaf0] min-h-[34px] min-w-[34px] p-1.5 text-[#1d1610] hover:border-[#b45309]"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -210,8 +210,8 @@ export function StoryProjector({
 
       <div className="tva-folder tva-comic-corner rounded-md overflow-hidden border-l-4" style={{ borderLeftColor: slide.accentColor }}>
         <div className="grid grid-cols-1 lg:grid-cols-12">
-          {/* Widescreen Slide Frame */}
-          <div className="lg:col-span-7 relative bg-[#120d0a] aspect-[16/9] lg:aspect-auto lg:min-h-[268px] overflow-hidden border-b lg:border-b-0 lg:border-r border-[#3a2c22]">
+          {/* Widescreen Slide Frame - locked height prevents layout jump across slides */}
+          <div className="lg:col-span-7 relative bg-[#120d0a] aspect-[16/9] lg:aspect-auto lg:h-[416px] overflow-hidden border-b lg:border-b-0 lg:border-r border-[#3a2c22]">
             <img
               key={slide.id}
               src={slide.imagePath}
@@ -221,29 +221,29 @@ export function StoryProjector({
             <div className="absolute inset-0 bg-gradient-to-t from-[#120d0a]/85 via-transparent to-[#120d0a]/30 pointer-events-none" />
             <div className="absolute top-3 left-3 flex items-center gap-2">
               <span
-                className="rounded-sm px-2 py-0.5 text-[10px] font-mono-code font-bold uppercase tracking-widest text-[#faf3e3] bg-[#16100c]/90 border border-[#cbb895]/40"
+                className="rounded-sm px-2 py-0.5 text-[11px] font-mono-code font-bold uppercase tracking-widest text-[#faf3e3] bg-[#16100c]/90 border border-[#cbb895]/40"
                 style={{ borderLeft: `3px solid ${slide.accentColor}` }}
               >
                 {slide.stamp}
               </span>
             </div>
-            <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-[10px] font-mono-code text-[#e6d5b5]">
+            <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-[11px] font-mono-code text-[#e6d5b5]">
               <span className="inline-flex items-center gap-1.5">
-                <Film className="w-3 h-3 text-amber-400" />
-                BEAT {slide.chapter} OF 0{STORY_SLIDES.length} · KEY ARROWS ← / →
+                <Film className="w-3.5 h-3.5 text-amber-400" />
+                BEAT {slide.chapter} OF 0{STORY_SLIDES.length} · ARROWS ← / →
               </span>
               <span className="uppercase tracking-wider text-amber-300">{slide.shortLabel}</span>
             </div>
           </div>
 
           {/* Story Narrative & Clickable Dossiers */}
-          <div className="lg:col-span-5 p-4 sm:p-5 flex flex-col justify-between gap-4 bg-[#faf4e6]">
-            <div key={slide.id} className="space-y-3 tva-view-enter">
+          <div className="lg:col-span-5 p-4 sm:p-5 min-h-[300px] lg:min-h-0 lg:h-[416px] flex flex-col justify-between gap-2.5 bg-[#faf4e6]">
+            <div key={slide.id} className="space-y-2 overflow-y-auto min-h-0 pr-0.5 tva-view-enter">
               <div className="flex items-center justify-between gap-2">
                 <span className="tva-ink-stamp border-[#9a3412] bg-[#9a3412]/10 text-[#9a3412]">
                   ACT {slide.chapter} // {slide.shortLabel}
                 </span>
-                <span className="text-[10px] font-mono-code text-[#61503e] uppercase">
+                <span className="text-[11px] font-mono-code text-[#61503e] uppercase">
                   SPOILER SHIELD READY
                 </span>
               </div>
@@ -291,18 +291,18 @@ export function StoryProjector({
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-2 pt-3 border-t border-dashed border-[#d4c3a3]">
+            <div className="shrink-0 flex items-center justify-between gap-2 pt-2.5 border-t border-dashed border-[#d4c3a3]">
               <button
                 type="button"
                 onClick={() => onSelect({ kind: 'thread', id: slide.threadId })}
-                className="text-xs font-mono-code font-bold text-[#9a3412] hover:underline inline-flex items-center gap-1"
+                className="text-xs font-mono-code font-bold text-[#9a3412] hover:underline inline-flex items-center gap-1 py-1"
               >
                 Open Full Case File <ArrowRight className="w-3.5 h-3.5" />
               </button>
               <button
                 type="button"
                 onClick={() => stepSlide(1)}
-                className="inline-flex items-center gap-1 rounded bg-[#1d1610] px-2.5 py-1 text-[11px] font-mono-code font-bold text-[#f59e0b] hover:bg-[#32261c]"
+                className="inline-flex items-center gap-1 rounded bg-[#1d1610] px-3 py-1.5 text-[11px] font-mono-code font-bold text-[#f59e0b] hover:bg-[#32261c]"
               >
                 Next Slide →
               </button>

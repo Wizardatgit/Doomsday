@@ -1,7 +1,9 @@
 import { useRef, useState, type ChangeEvent } from 'react';
-import { Download, KeyRound, RotateCcw, Upload, X } from 'lucide-react';
+import { ChevronDown, Download, KeyRound, RotateCcw, Upload, X } from 'lucide-react';
 import { TITLES } from '../data/index.ts';
 import { useDialogA11y } from '../lib/useDialogA11y.ts';
+
+export const MAX_IMPORT_BYTES = 100 * 1024;
 
 export function SettingsModal({
   onClose,
@@ -43,6 +45,11 @@ export function SettingsModal({
     const input = e.target;
     const file = input.files?.[0];
     if (!file) return;
+    if (file.size > MAX_IMPORT_BYTES) {
+      setStatusMsg('Backup file exceeds 100 KB limit.');
+      input.value = '';
+      return;
+    }
     try {
       const text = await file.text();
       const res = onImportBackup(text);
@@ -55,6 +62,10 @@ export function SettingsModal({
   };
 
   const handleTextImport = () => {
+    if (new Blob([importText]).size > MAX_IMPORT_BYTES) {
+      setStatusMsg('Pasted backup exceeds 100 KB limit.');
+      return;
+    }
     const res = onImportBackup(importText);
     if (res.ok) {
       setStatusMsg(`Imported ${res.watchedIds.length} watched titles.`);
@@ -97,46 +108,13 @@ export function SettingsModal({
           </button>
         </div>
 
-        <section className="space-y-2">
-          <label
-            htmlFor="tmdb-api-key-input"
-            className="flex items-center gap-2 text-sm font-semibold text-[#1d1610]"
-          >
-            <KeyRound className="w-4 h-4 text-[#b45309]" />
-            Optional TMDB v3 API Key Override
-          </label>
-          <p className="text-xs text-[#61503e] leading-relaxed">
-            Character portraits and title posters already load automatically with zero API key via Wikimedia. Optionally paste a free TMDB v3 key to prefer live TMDB title/actor search stills (kept locally in browser storage; this desk uses the TMDB API if supplied and is not endorsed or certified by TMDB).
-          </p>
-          <div className="flex gap-2">
-            <input
-              id="tmdb-api-key-input"
-              type="password"
-              value={keyDraft}
-              onChange={(e) => setKeyDraft(e.target.value)}
-              placeholder="Paste optional TMDB v3 API key..."
-              className="flex-1 rounded border border-[#cbb895] bg-[#fffaf0] px-3 py-2 text-sm font-mono-code text-[#1d1610] focus:border-[#b45309] focus:outline-none"
-            />
-            <button
-              type="button"
-              onClick={() => {
-                onSaveTmdbKey(keyDraft.trim());
-                setStatusMsg(keyDraft.trim() ? 'TMDB API key saved locally.' : 'TMDB key cleared (using built-in Wikimedia imagery).');
-              }}
-              className="rounded bg-[#1d1610] px-3.5 py-2 text-xs font-mono-code font-bold uppercase text-[#faf4e6] hover:bg-[#35281e]"
-            >
-              Save
-            </button>
-          </div>
-        </section>
-
-        <section className="space-y-3 border-t border-[#cbb895] pt-4">
-          <div className="flex items-center justify-between">
+        <section className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-semibold text-[#1d1610]">
                 Watchlist Backup ({watchedCount} / {TITLES.length} watched)
               </h3>
-              <p className="text-xs text-[#61503e]">Export or restore your checklist as JSON.</p>
+              <p className="text-xs text-[#61503e]">Export or restore your checklist as JSON (max 100 KB).</p>
             </div>
             <button
               type="button"
@@ -166,13 +144,54 @@ export function SettingsModal({
                 type="button"
                 onClick={handleTextImport}
                 disabled={!importText.trim()}
-                className="rounded border border-[#cbb895] bg-[#fffaf0] px-3 py-1.5 text-xs font-mono-code font-semibold text-[#b45309] hover:border-[#b45309] disabled:opacity-40"
+                className="rounded border border-[#cbb895] bg-[#fffaf0] px-3 py-1.5 text-xs font-mono-code font-semibold text-[#b45309] hover:border-[#b45309] disabled:opacity-65 disabled:cursor-not-allowed"
               >
                 Import
               </button>
             </div>
           </div>
         </section>
+
+        <details className="border-t border-[#cbb895] pt-4 group">
+          <summary className="flex items-center justify-between gap-2 cursor-pointer list-none text-xs font-mono-code font-bold uppercase text-[#61503e] hover:text-[#1d1610]">
+            <span className="inline-flex items-center gap-1.5">
+              <KeyRound className="w-3.5 h-3.5 text-[#b45309]" />
+              Advanced: Optional TMDB Image Key
+            </span>
+            <ChevronDown className="w-4 h-4 transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="mt-3 space-y-2">
+            <label
+              htmlFor="tmdb-api-key-input"
+              className="block text-xs font-semibold text-[#1d1610]"
+            >
+              TMDB v3 API Key Override
+            </label>
+            <p className="text-xs text-[#61503e] leading-relaxed">
+              Posters and portraits already load automatically via Wikimedia with no key. Optionally add a free TMDB v3 key (stored strictly in local browser storage and never sent to any TVA server).
+            </p>
+            <div className="flex gap-2">
+              <input
+                id="tmdb-api-key-input"
+                type="password"
+                value={keyDraft}
+                onChange={(e) => setKeyDraft(e.target.value)}
+                placeholder="Paste optional TMDB v3 API key..."
+                className="flex-1 rounded border border-[#cbb895] bg-[#fffaf0] px-3 py-2 text-xs font-mono-code text-[#1d1610] focus:border-[#b45309] focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  onSaveTmdbKey(keyDraft.trim());
+                  setStatusMsg(keyDraft.trim() ? 'TMDB API key saved locally.' : 'TMDB key cleared (using built-in Wikimedia imagery).');
+                }}
+                className="rounded bg-[#1d1610] px-3.5 py-2 text-xs font-mono-code font-bold uppercase text-[#faf4e6] hover:bg-[#35281e]"
+              >
+                Save
+              </button>
+            </div>
+          </div>
+        </details>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#cbb895] pt-4">
           {confirmReset ? (

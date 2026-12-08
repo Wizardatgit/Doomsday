@@ -582,10 +582,6 @@ export const MULTIVERSE_TITLES: Title[] = [
         label: 'Marvel.com - Captain America: Brave New World',
         url: 'https://www.marvel.com/movies/captain-america-brave-new-world',
       },
-      {
-        label: 'Wikipedia - Captain America: Brave New World',
-        url: 'https://en.wikipedia.org/wiki/Captain_America:_Brave_New_World',
-      },
     ],
   },
   {
@@ -609,7 +605,6 @@ export const MULTIVERSE_TITLES: Title[] = [
     confidence: 'official',
     sources: [
       { label: 'Marvel.com - Daredevil: Born Again', url: 'https://www.marvel.com/tv-shows/daredevil-born-again/1' },
-      { label: 'Wikipedia - Daredevil: Born Again', url: 'https://en.wikipedia.org/wiki/Daredevil:_Born_Again' },
     ],
   },
   {
@@ -641,7 +636,6 @@ export const MULTIVERSE_TITLES: Title[] = [
     confidence: 'official',
     sources: [
       { label: 'Marvel.com - Thunderbolts*', url: 'https://www.marvel.com/movies/thunderbolts' },
-      { label: 'Wikipedia - Thunderbolts*', url: 'https://en.wikipedia.org/wiki/Thunderbolts*' },
     ],
   },
   {
@@ -665,7 +659,6 @@ export const MULTIVERSE_TITLES: Title[] = [
     confidence: 'official',
     sources: [
       { label: 'Marvel.com - Ironheart', url: 'https://www.marvel.com/tv-shows/ironheart/1' },
-      { label: 'Wikipedia - Ironheart', url: 'https://en.wikipedia.org/wiki/Ironheart_(miniseries)' },
     ],
   },
 
@@ -699,7 +692,6 @@ export const MULTIVERSE_TITLES: Title[] = [
     confidence: 'official',
     sources: [
       { label: 'Marvel.com - The Fantastic Four: First Steps', url: 'https://www.marvel.com/movies/the-fantastic-four-first-steps' },
-      { label: 'Wikipedia - The Fantastic Four: First Steps', url: 'https://en.wikipedia.org/wiki/The_Fantastic_Four:_First_Steps' },
     ],
   },
   {
@@ -723,7 +715,6 @@ export const MULTIVERSE_TITLES: Title[] = [
     confidence: 'official',
     sources: [
       { label: 'Marvel.com - Eyes of Wakanda', url: 'https://www.marvel.com/articles/tv-shows/marvel-animation-eyes-of-wakanda-annecy' },
-      { label: 'Wikipedia - Eyes of Wakanda', url: 'https://en.wikipedia.org/wiki/Eyes_of_Wakanda' },
     ],
   },
   {
@@ -747,7 +738,6 @@ export const MULTIVERSE_TITLES: Title[] = [
     confidence: 'official',
     sources: [
       { label: 'Marvel.com - Marvel Zombies', url: 'https://www.marvel.com/tv-shows/marvel-zombies/1' },
-      { label: 'Wikipedia - Marvel Zombies', url: 'https://en.wikipedia.org/wiki/Marvel_Zombies_(miniseries)' },
     ],
   },
   {
@@ -771,7 +761,6 @@ export const MULTIVERSE_TITLES: Title[] = [
     confidence: 'official',
     sources: [
       { label: 'Marvel.com - Wonder Man', url: 'https://www.marvel.com/tv-shows/wonder-man/1' },
-      { label: 'Wikipedia - Wonder Man', url: 'https://en.wikipedia.org/wiki/Wonder_Man_(miniseries)' },
     ],
   },
   {
@@ -795,7 +784,6 @@ export const MULTIVERSE_TITLES: Title[] = [
     confidence: 'official',
     sources: [
       { label: 'Marvel.com - Daredevil: Born Again (S2)', url: 'https://www.marvel.com/tv-shows/daredevil-born-again/2' },
-      { label: 'Wikipedia - Daredevil: Born Again', url: 'https://en.wikipedia.org/wiki/Daredevil:_Born_Again' },
     ],
   },
   {
@@ -819,7 +807,6 @@ export const MULTIVERSE_TITLES: Title[] = [
     confidence: 'official',
     sources: [
       { label: 'Marvel.com - The Punisher: One Last Kill', url: 'https://www.marvel.com/tv-shows/the-punisher-one-last-kill/1' },
-      { label: 'Wikipedia - The Punisher: One Last Kill', url: 'https://en.wikipedia.org/wiki/The_Punisher:_One_Last_Kill' },
     ],
   },
   {
@@ -837,12 +824,12 @@ export const MULTIVERSE_TITLES: Title[] = [
     summary:
       'Forgotten by MJ and Ned, a solo Peter Parker crosses paths with Yelena Belova and Frank Castle (Punisher) across New York as destabilizing telepath Jean Grey (Sadie Sink) begins hijacking civilian minds near Damage Control.',
     doomsdayConnection:
-      'Final theatrical release before Doomsday: debuts Earth-616’s Jean Grey as a seismic mutant threat and closes with Ned’s "Spidey-Tracker" watching Peter’s signal shoot off Earth deep into space.',
+      'Final theatrical release before Doomsday: debuts Earth-616’s Jean Grey (Sadie Sink) and features Ned’s "Spidey-Tracker" cosmic glitch later revealed in Beyond the Spider-Verse.',
     keyCharacterIds: ['peter-parker-616', 'yelena-belova', 'punisher', 'bruce-banner', 'jean-grey-616'],
     postCredits: [
       {
         label: 'Post-Credits',
-        summary: 'Ned Leeds’ Spidey-Tracker app glitches out and zooms past Earth and the Moon, tracking Spider-Man’s dot deep into outer space.',
+        summary: 'Ned Leeds’ Spidey-Tracker app glitches out past Earth into deep space (later revealed in the Beyond the Spider-Verse teaser to lock onto Earth-42 Miles Morales).',
         leadsToTitleId: 'avengers-doomsday',
         threadId: 'thread-spidey-space',
       },
@@ -851,7 +838,6 @@ export const MULTIVERSE_TITLES: Title[] = [
     confidence: 'official',
     sources: [
       { label: 'Marvel.com - Spider-Man: Brand New Day', url: 'https://www.marvel.com/movies/spider-man-brand-new-day' },
-      { label: 'Wikipedia - Spider-Man: Brand New Day', url: 'https://en.wikipedia.org/wiki/Spider-Man:_Brand_New_Day' },
     ],
   },
   {
@@ -874,7 +860,6 @@ export const MULTIVERSE_TITLES: Title[] = [
     wikiPage: "VisionQuest",
     confidence: 'official',
     sources: [
-      { label: 'Wikipedia - VisionQuest', url: 'https://en.wikipedia.org/wiki/VisionQuest' },
       { label: 'Marvel.com - VisionQuest', url: 'https://www.marvel.com/tv-shows/visionquest/1' },
     ],
   },
@@ -933,7 +918,6 @@ export const MULTIVERSE_TITLES: Title[] = [
     confidence: 'official',
     sources: [
       { label: 'Marvel.com - Avengers: Doomsday', url: 'https://www.marvel.com/movies/avengers-doomsday' },
-      { label: 'Wikipedia - Avengers: Doomsday', url: 'https://en.wikipedia.org/wiki/Avengers:_Doomsday' },
     ],
   },
 ];
