@@ -21,7 +21,7 @@ export const THREADS: PlotThread[] = [
     ],
     confidence: 'official',
     sources: [
-      { label: 'Wikipedia - The Fantastic Four: First Steps', url: 'https://en.wikipedia.org/wiki/The_Fantastic_Four:_First_Steps' },
+      { label: 'Marvel.com - The Fantastic Four: First Steps', url: 'https://www.marvel.com/movies/the-fantastic-four-first-steps' },
       { label: 'Marvel.com - Avengers: Doomsday', url: 'https://www.marvel.com/movies/avengers-doomsday' },
     ],
   },
@@ -65,7 +65,6 @@ export const THREADS: PlotThread[] = [
     confidence: 'official',
     sources: [
       { label: 'Marvel.com - Avengers: Doomsday', url: 'https://www.marvel.com/movies/avengers-doomsday' },
-      { label: 'Wikipedia - Avengers: Doomsday', url: 'https://en.wikipedia.org/wiki/Avengers:_Doomsday' },
     ],
   },
   {
@@ -220,24 +219,25 @@ export const THREADS: PlotThread[] = [
   },
   {
     id: 'thread-spidey-space',
-    title: "Spider-Man's Deep-Space Signal (Brand New Day)",
+    title: "Spider-Man's Spidey-Tracker & Spider-Verse Signal (Brand New Day)",
     category: 'post-credits',
-    status: 'converging',
+    status: 'active',
     summary:
-      'In Spider-Man: Brand New Day’s post-credits scene, memory-wiped Ned Leeds’ "Spidey-Tracker" app watches Peter Parker’s dot shoot off Earth deep into outer space.',
+      'In Spider-Man: Brand New Day’s post-credits scene, memory-wiped Ned Leeds’ "Spidey-Tracker" app follows Peter Parker’s signal before shooting off Earth into space. The Beyond the Spider-Verse teaser later revealed the tracker glitching onto Miles Morales (Earth-42).',
     doomsdayImpact:
-      'Acts as the eleventh-hour cliffhanger immediately preceding Avengers: Doomsday, yanking street-level Spider-Man back toward cosmic/multiversal stakes.',
+      'Connects street-level Earth-616 (including Sadie Sink’s Jean Grey and Frank Castle) directly to the animated Spider-Verse finale while leaving Peter Parker’s status active ahead of Doomsday.',
     originTitleId: 'spider-man-no-way-home',
     keyTitleIds: ['spider-man-no-way-home', 'spider-man-brand-new-day', 'avengers-doomsday'],
-    characterIds: ['peter-parker-616', 'punisher', 'bruce-banner', 'jean-grey-616'],
-    realityIds: ['earth-616'],
+    characterIds: ['peter-parker-616', 'punisher', 'bruce-banner', 'jean-grey-616', 'miles-morales'],
+    realityIds: ['earth-616', 'earth-1610b'],
     beats: [
       { titleId: 'spider-man-no-way-home', note: 'Everyone forgets Peter Parker’s identity.' },
-      { titleId: 'spider-man-brand-new-day', note: 'Post-credits: Ned’s Spidey-Tracker traces Peter’s signature shooting out past the Moon into space.' },
+      { titleId: 'spider-man-brand-new-day', note: 'Post-credits: Ned’s Spidey-Tracker shoots off Earth into deep space.' },
+      { titleId: 'spider-verse-2018', note: 'Beyond the Spider-Verse teaser reveals the glitching app actually locked onto Miles Morales (Earth-42).' },
     ],
     confidence: 'official',
     sources: [
-      { label: 'Wikipedia - Spider-Man: Brand New Day', url: 'https://en.wikipedia.org/wiki/Spider-Man:_Brand_New_Day' },
+      { label: 'Marvel.com - Spider-Man: Brand New Day', url: 'https://www.marvel.com/movies/spider-man-brand-new-day' },
     ],
   },
   {
@@ -277,7 +277,6 @@ export const THREADS: PlotThread[] = [
     ],
     confidence: 'official',
     sources: [
-      { label: 'Wikipedia - VisionQuest', url: 'https://en.wikipedia.org/wiki/VisionQuest' },
       { label: 'Marvel.com - VisionQuest', url: 'https://www.marvel.com/tv-shows/visionquest/1' },
     ],
   },

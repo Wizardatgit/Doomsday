@@ -94,63 +94,87 @@ export function ThreadsTracker({
         </div>
       </div>
 
-      <div className="space-y-3.5">
-        {visibleThreads.map((th, idx) => {
-          const isOpen = expandedIds.has(th.id);
-          const accent = CATEGORY_ACCENT[th.category] ?? '#c2410c';
-          const originTitle = titlesById.get(th.originTitleId);
-          return (
-            <article
-              key={th.id}
-              onClick={() => onSelect({ kind: 'thread', id: th.id })}
-              className={`tva-folder tva-comic-corner rounded-md p-4 sm:p-5 cursor-pointer hover:border-[#b45309] transition-colors space-y-3 border-l-4 ${
-                th.isTheory ? 'border-[#7e22ce]' : ''
-              }`}
-              style={{ borderLeftColor: accent }}
-            >
-              <div className="flex items-start gap-3.5">
-                {originTitle && (
-                  <EntityVisual
-                    variant="poster"
-                    code={`#${String(idx + 1).padStart(2, '0')}`}
-                    title={originTitle.title}
-                    subtitle={`${originTitle.year}`}
-                    accentColor={accent}
-                    emblem={th.id === 'thread-doom-franklin' ? 'doom' : 'tva'}
-                    wikiPage={originTitle.wikiPage}
-                    tmdbQuery={titleTmdbQuery(originTitle)}
-                    tmdbApiKey={tmdbApiKey}
-                    compact
-                    hideZoomTrigger
-                  />
-                )}
-                <div className="min-w-0 flex-1 space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[10px] font-mono-code font-bold text-[#61503e]">
-                        CASE #{String(idx + 1).padStart(2, '0')}
-                      </span>
-                      <span
-                        className="tva-ink-stamp tva-stamp-angled"
-                        style={{ borderColor: accent, color: accent, backgroundColor: `${accent}14` }}
-                      >
-                        {th.category}
-                      </span>
-                      <span className="tva-ink-stamp tva-stamp-angled border-[#047857] bg-[#047857]/10 text-[#065f46]">
-                        {th.status}
-                      </span>
-                      {th.isTheory && (
-                        <span className="tva-ink-stamp border-[#7e22ce] bg-[#7e22ce]/10 text-[#6b21a8]">
-                          <Sparkles className="w-3 h-3" /> Unconfirmed Theory
+      {/* Red-String Detective Evidence Corkboard */}
+      <div className="tva-corkboard rounded-lg p-4 sm:p-5">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+          {visibleThreads.map((th, idx) => {
+            const isOpen = expandedIds.has(th.id);
+            const accent = CATEGORY_ACCENT[th.category] ?? '#c2410c';
+            const originTitle = titlesById.get(th.originTitleId);
+            const isTrailingOdd = visibleThreads.length % 2 === 1 && idx === visibleThreads.length - 1;
+            const tiltCls = isTrailingOdd
+              ? 'lg:col-span-2'
+              : idx % 2 === 0
+                ? 'lg:-rotate-[0.45deg] hover:rotate-0'
+                : 'lg:rotate-[0.45deg] hover:rotate-0';
+            return (
+              <article
+                key={th.id}
+                onClick={() => onSelect({ kind: 'thread', id: th.id })}
+                className={`relative tva-folder tva-comic-corner rounded-md p-4 sm:p-5 pt-6 cursor-pointer hover:border-[#b45309] transition-all flex flex-col justify-between gap-3 border-l-4 ${tiltCls} ${
+                  th.isTheory ? 'border-[#7e22ce]' : ''
+                }`}
+                style={{ borderLeftColor: accent }}
+              >
+                <span aria-hidden="true" className="tva-pushpin" />
+                <div className="space-y-3">
+                  <div className="flex items-start gap-3.5">
+                    {originTitle && (
+                      <div className="relative shrink-0 pt-1">
+                        <span aria-hidden="true" className="tva-tape pointer-events-none" />
+                        <EntityVisual
+                          variant="poster"
+                          code={`#${String(idx + 1).padStart(2, '0')}`}
+                          title={originTitle.title}
+                          subtitle={`${originTitle.year}`}
+                          accentColor={accent}
+                          emblem={th.id === 'thread-doom-franklin' ? 'doom' : 'tva'}
+                          wikiPage={originTitle.wikiPage}
+                          tmdbQuery={titleTmdbQuery(originTitle)}
+                          tmdbApiKey={tmdbApiKey}
+                          compact
+                          hideZoomTrigger
+                        />
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[11px] font-mono-code font-bold text-[#61503e]">
+                          CASE #{String(idx + 1).padStart(2, '0')}
                         </span>
-                      )}
+                        <span
+                          className="tva-ink-stamp tva-stamp-angled"
+                          style={{ borderColor: accent, color: accent, backgroundColor: `${accent}14` }}
+                        >
+                          {th.category}
+                        </span>
+                        <span className="tva-ink-stamp tva-stamp-angled border-[#047857] bg-[#047857]/10 text-[#065f46]">
+                          {th.status}
+                        </span>
+                        {th.isTheory && (
+                          <span className="tva-ink-stamp border-[#7e22ce] bg-[#7e22ce]/10 text-[#6b21a8]">
+                            <Sparkles className="w-3 h-3" /> Unconfirmed Theory
+                          </span>
+                        )}
+                      </div>
+
+                      <h2 className="text-base sm:text-lg font-bold text-[#1d1610] leading-snug">{th.title}</h2>
                     </div>
-                    <span className="text-[11px] font-mono-code text-[#61503e]">
-                      Origin: {originTitle?.title}
-                    </span>
                   </div>
 
-                  <h2 className="text-lg font-bold text-[#1d1610]">{th.title}</h2>
+                  {/* Full-Width Single-Line Red-String Detective Connector Strip */}
+                  <div className="flex items-center gap-1.5 overflow-hidden rounded border border-dashed border-[#b91c1c]/45 bg-[#fffdf7] px-2.5 py-1.5 text-[11px] font-mono-code">
+                    <span className="inline-flex items-center gap-1 font-bold text-[#991b1b] min-w-0 truncate">
+                      <span aria-hidden="true" className="w-2 h-2 rounded-full bg-[#b91c1c] shrink-0" />
+                      <span className="truncate">{originTitle?.title ?? 'Origin'}</span>
+                    </span>
+                    <span aria-hidden="true" className="text-[#b91c1c] font-bold shrink-0">---●---</span>
+                    <span className="text-[#61503e] shrink-0">
+                      {th.characterIds.length} {th.characterIds.length === 1 ? 'suspect' : 'suspects'}
+                    </span>
+                    <span aria-hidden="true" className="text-[#b91c1c] font-bold shrink-0">---●---</span>
+                    <span className="font-bold text-[#065f46] shrink-0">Doomsday Link</span>
+                  </div>
 
                   <Redactable
                     titleIds={th.keyTitleIds}
@@ -163,7 +187,7 @@ export function ThreadsTracker({
                     </p>
                     {isOpen && (
                       <p className="text-xs text-[#047857] font-medium mt-2">
-                        <strong className="font-mono-code uppercase text-[10px] mr-1.5">Doomsday Impact:</strong>
+                        <strong className="font-mono-code uppercase text-[11px] mr-1.5">Doomsday Impact:</strong>
                         {th.doomsdayImpact}
                       </p>
                     )}
@@ -194,82 +218,77 @@ export function ThreadsTracker({
                         );
                       })}
                       {th.characterIds.length > 4 && (
-                        <span className="text-[10px] font-mono-code text-[#61503e] px-1">
+                        <span className="text-[11px] font-mono-code text-[#61503e] px-1">
                           +{th.characterIds.length - 4} more
                         </span>
                       )}
                     </div>
                   )}
-                </div>
-              </div>
 
-              {isOpen && (
-                <>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2 pt-1">
-                    {th.beats.map((b, i) => (
-                      <div key={i} className="tva-sheet rounded p-2.5 space-y-1">
-                        <div className="text-[11px] font-mono-code font-bold text-[#9a3412]">
-                          {titlesById.get(b.titleId)?.title}
-                        </div>
-                        <Redactable titleIds={[b.titleId]} watchedSet={watchedSet} spoilerShield={spoilerShield}>
-                          <p className="text-[11px] text-[#61503e]">{b.note}</p>
-                        </Redactable>
+                  {isOpen && (
+                    <>
+                      <div className="grid grid-cols-1 gap-2 pt-1">
+                        {th.beats.map((b, i) => (
+                          <div key={i} className="tva-sheet rounded p-2.5 space-y-1">
+                            <div className="text-[11px] font-mono-code font-bold text-[#9a3412]">
+                              {titlesById.get(b.titleId)?.title}
+                            </div>
+                            <Redactable titleIds={[b.titleId]} watchedSet={watchedSet} spoilerShield={spoilerShield}>
+                              <p className="text-[11px] text-[#61503e]">{b.note}</p>
+                            </Redactable>
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
 
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {th.characterIds.map((cId) => {
-                      const ch = charactersById.get(cId);
-                      const fac = ch ? factionsById.get(ch.factionId) : undefined;
-                      return (
-                        <button
-                          key={cId}
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onSelect({ kind: 'character', id: cId });
-                          }}
-                          className="inline-flex items-center gap-1 rounded bg-[#fffaf0] border border-[#cbb895] px-2 py-0.5 text-[11px] text-[#1d1610] hover:border-[#b45309]"
-                        >
-                          <span
-                            className="w-1.5 h-1.5 rounded-full shrink-0"
-                            style={{ backgroundColor: fac?.color ?? accent }}
-                            aria-hidden="true"
-                          />
-                          {getCharacterChipLabel(cId)}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </>
-              )}
-
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e1d4b9] pt-2 text-[11px] font-mono-code">
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    toggleExpanded(th.id);
-                  }}
-                  className="inline-flex items-center gap-1 py-1 font-semibold text-[#9a3412] hover:underline"
-                >
-                  {isOpen ? (
-                    <>
-                      Hide breakdown <ChevronUp className="w-3.5 h-3.5" />
-                    </>
-                  ) : (
-                    <>
-                      Show breakdown &amp; {th.beats.length} {th.beats.length === 1 ? 'beat' : 'beats'}{' '}
-                      <ChevronDown className="w-3.5 h-3.5" />
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {th.characterIds.map((cId) => {
+                          const ch = charactersById.get(cId);
+                          const fac = ch ? factionsById.get(ch.factionId) : undefined;
+                          return (
+                            <button
+                              key={cId}
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onSelect({ kind: 'character', id: cId });
+                              }}
+                              className="inline-flex items-center gap-1 rounded bg-[#fffaf0] border border-[#cbb895] px-2 py-0.5 text-[11px] text-[#1d1610] hover:border-[#b45309]"
+                            >
+                              <span
+                                className="w-1.5 h-1.5 rounded-full shrink-0"
+                                style={{ backgroundColor: fac?.color ?? accent }}
+                                aria-hidden="true"
+                              />
+                              {getCharacterChipLabel(cId)}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </>
                   )}
-                </button>
-                <div className="flex items-center gap-2">
-                  <span className="text-[#61503e]">
-                    {th.characterIds.length} {th.characterIds.length === 1 ? 'player' : 'players'} ·
-                  </span>
+                </div>
+
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[#e1d4b9] pt-2 text-[11px] font-mono-code">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleExpanded(th.id);
+                    }}
+                    className="inline-flex items-center gap-1 py-1 font-semibold text-[#9a3412] hover:underline"
+                  >
+                    {isOpen ? (
+                      <>
+                        Hide breakdown <ChevronUp className="w-3.5 h-3.5" />
+                      </>
+                    ) : (
+                      <>
+                        Show breakdown &amp; {th.beats.length} {th.beats.length === 1 ? 'beat' : 'beats'}{' '}
+                        <ChevronDown className="w-3.5 h-3.5" />
+                      </>
+                    )}
+                  </button>
                   <button
                     type="button"
                     onClick={(e) => {
@@ -282,10 +301,10 @@ export function ThreadsTracker({
                     Open Dossier →
                   </button>
                 </div>
-              </div>
-            </article>
-          );
-        })}
+              </article>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

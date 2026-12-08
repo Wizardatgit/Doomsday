@@ -29,6 +29,8 @@ jobs:
         run: npm ci
       - name: Typecheck and run integrity tests
         run: npm run typecheck && npm test
+      - name: Security dependency audit
+        run: npm audit --audit-level=high
       - name: Build static site
         run: npm run build
       - name: Setup Pages

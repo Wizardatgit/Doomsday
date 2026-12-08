@@ -34,13 +34,20 @@ import {
   CRT_ZOOM_MAX,
   CRT_ZOOM_MIN,
   GRAPH_BOUNDS,
+  STORY_MAPS,
   collapseBranchMap,
+  computeBeamDurationMs,
+  computeCurvedEdgePath,
   computeExploreTreeLayout,
   computeFitCamera,
+  computeRadialFocusLayout,
+  computeRisingCascadeLayout,
+  getVisibleTreeEdges,
   nextWheelZoom,
   pickNextNeighbors,
   shortenGraphLabel,
 } from '../src/lib/graphTree.ts';
+import { getDoomsdayCountdown, isDoomsdayReleased } from '../src/lib/releaseMode.ts';
 import { isRedacted, parseImportedWatchlist, serializeWatchlistBackup } from '../src/lib/spoiler.ts';
 import { buildTmdbSearchUrl, titleTmdbQuery } from '../src/lib/tmdb.ts';
 import { buildWikiBatchUrl, fetchWikiThumbnail } from '../src/lib/wikiImages.ts';
@@ -347,7 +354,7 @@ test('all titles carry wikiPage slugs, local custom place & comic art exists, TM
 
   const realityImagePaths = new Set<string>();
   for (const r of REALITIES) {
-    assert.ok(r.imagePath && r.imagePath.startsWith('./places/'), `Reality ${r.id} missing local imagePath`);
+    assert.ok(r.imagePath && r.imagePath.startsWith('./places/') && r.imagePath.endsWith('.jpg'), `Reality ${r.id} must use a local .jpg plate`);
     assert.equal(realityImagePaths.has(r.imagePath), false, `Duplicate reality imagePath on ${r.id}: ${r.imagePath}`);
     realityImagePaths.add(r.imagePath);
     if (r.preferGenuineWiki) {
@@ -358,13 +365,16 @@ test('all titles carry wikiPage slugs, local custom place & comic art exists, TM
   }
 
   for (const p of ICONIC_PLACES) {
-    assert.ok(p.imagePath && p.imagePath.startsWith('./places/'), `Place ${p.id} missing local imagePath`);
+    assert.ok(p.imagePath && p.imagePath.startsWith('./places/') && p.imagePath.endsWith('.jpg'), `Place ${p.id} must use a local .jpg plate`);
     if (p.preferGenuineWiki) {
       assert.ok(p.wikiPage && p.wikiPage.trim().length > 0, `Place ${p.id} preferGenuineWiki missing wikiPage`);
     }
     const diskPath = path.join(process.cwd(), 'public', p.imagePath.replace(/^\.\//, ''));
     assert.ok(fs.existsSync(diskPath), `Missing generated place asset for place ${p.id}: ${diskPath}`);
   }
+
+  const remainingSvgs = fs.readdirSync(path.join(process.cwd(), 'public', 'places')).filter((f) => f.endsWith('.svg'));
+  assert.deepEqual(remainingSvgs, [], 'All crude SVG placeholders in public/places/ should be replaced by .jpg plates');
 
   for (const comicFile of ['comic-portal.jpg', 'comic-citadel.jpg', 'comic-clockwork.jpg', 'comic-starburst.jpg']) {
     const diskPath = path.join(process.cwd(), 'public', 'comic', comicFile);
@@ -580,4 +590,104 @@ test('prevents cross-universe & non-appearance character mismatches and disambig
       `Duplicate year suffix in formatted title for ${t.id}`,
     );
   }
+});
+
+test('guided STORY_MAPS and computeRadialFocusLayout keep nodes distinct, valid, and non-overlapping', () => {
+  const graph = buildUnifiedGraph(false);
+  assert.equal(STORY_MAPS.length, 4);
+
+  for (const m of STORY_MAPS) {
+    assert.ok(graph.nodes.has(m.centerKey), `Story map ${m.id} missing center ${m.centerKey}`);
+    const layout = computeRadialFocusLayout(m.centerKey, m.nodeKeys, graph);
+    assert.ok(layout.length >= 6 && layout.length <= 9, `Story map ${m.id} unexpected node count ${layout.length}`);
+    for (const pos of layout) {
+      assert.ok(pos.x >= 120 && pos.x <= 1280, `x out of radial bounds on ${m.id}: ${pos.x}`);
+      assert.ok(pos.y >= 90 && pos.y <= 790, `y out of radial bounds on ${m.id}: ${pos.y}`);
+    }
+    for (let i = 0; i < layout.length; i++) {
+      for (let j = i + 1; j < layout.length; j++) {
+        const dx = Math.abs(layout[i]!.x - layout[j]!.x);
+        const dy = Math.abs(layout[i]!.y - layout[j]!.y);
+        assert.ok(dx >= 175 || dy >= 75, `Radial overlap in ${m.id} between ${layout[i]!.node.key} and ${layout[j]!.node.key}`);
+      }
+    }
+
+    // Verify zero disconnected floating nodes when rendering all inter-node links
+    const presetSet = new Set([m.centerKey, ...m.nodeKeys]);
+    const presetEdges = getVisibleTreeEdges(graph, presetSet);
+    for (const nodeKey of presetSet) {
+      const degree = presetEdges.filter((e) => e.fromKey === nodeKey || e.toKey === nodeKey).length;
+      assert.ok(degree >= 1, `Story map ${m.id} has disconnected floating node ${nodeKey}`);
+    }
+  }
+});
+
+test('releaseMode switches cleanly from pre-release countdown to NOW IN THEATERS on Dec 18, 2026', () => {
+  const beforeMs = new Date('2026-12-08T00:00:00').getTime();
+  assert.equal(isDoomsdayReleased(beforeMs), false);
+  const pre = getDoomsdayCountdown(beforeMs);
+  assert.equal(pre.released, false);
+  assert.equal(pre.days, 10);
+
+  const releaseMs = new Date('2026-12-18T12:00:00').getTime();
+  assert.equal(isDoomsdayReleased(releaseMs), true);
+  const post = getDoomsdayCountdown(releaseMs);
+  assert.equal(post.released, true);
+  assert.equal(post.days, 0);
+});
+
+test('computeRisingCascadeLayout, computeCurvedEdgePath, and computeBeamDurationMs maintain clean geometry', () => {
+  const graph = buildUnifiedGraph(false);
+  const activeKey = 'title:avengers-doomsday';
+  const trailKeys = ['character:doctor-doom', 'reality:earth-828', 'character:loki'];
+  const excluded = new Set([activeKey, ...trailKeys]);
+  const childKeys = STORY_MAPS[0]!.nodeKeys.filter((k) => !excluded.has(k)).slice(0, 5);
+  assert.equal(childKeys.length, 5);
+
+  const solo = computeRisingCascadeLayout(trailKeys, activeKey, childKeys, false, graph);
+  assert.equal(solo.length, 1);
+  assert.equal(solo[0]!.node.key, activeKey);
+  assert.equal(solo[0]!.tier, 'active');
+  assert.equal(solo[0]!.x, 700);
+  assert.equal(solo[0]!.y, 440);
+
+  const awakened = computeRisingCascadeLayout(trailKeys, activeKey, childKeys, true, graph);
+  const trailSlots = awakened.filter((s) => s.tier === 'trail');
+  const activeSlots = awakened.filter((s) => s.tier === 'active');
+  const childSlots = awakened.filter((s) => s.tier === 'child');
+
+  assert.equal(trailSlots.length, 3);
+  assert.equal(activeSlots.length, 1);
+  assert.equal(activeSlots[0]!.x, 700);
+  assert.equal(activeSlots[0]!.y, 382);
+  assert.equal(childSlots.length, childKeys.length);
+
+  for (let i = 1; i < childSlots.length; i++) {
+    const gap = childSlots[i]!.x - childSlots[i - 1]!.x;
+    assert.ok(gap >= 205, `Child droplets too close horizontally: ${gap}px`);
+  }
+
+  for (let i = 0; i < awakened.length; i++) {
+    for (let j = i + 1; j < awakened.length; j++) {
+      const dx = Math.abs(awakened[i]!.x - awakened[j]!.x);
+      const dy = Math.abs(awakened[i]!.y - awakened[j]!.y);
+      assert.ok(dx >= 170 || dy >= 95, `Cascade overlap between ${awakened[i]!.node.key} and ${awakened[j]!.node.key}`);
+    }
+  }
+
+  const straight = computeCurvedEdgePath({ x: 700, y: 382 }, { x: 470, y: 650 }, 0);
+  assert.match(straight.d, /^M \d+\.\d+ \d+\.\d+ Q -?\d+\.\d+ -?\d+\.\d+ \d+\.\d+ \d+\.\d+$/);
+  assert.ok(Number.isFinite(straight.midX) && Number.isFinite(straight.midY));
+
+  const curved = computeCurvedEdgePath({ x: 700, y: 382 }, { x: 470, y: 650 }, 42);
+  assert.match(curved.d, /^M \d+\.\d+ \d+\.\d+ Q -?\d+\.\d+ -?\d+\.\d+ \d+\.\d+ \d+\.\d+$/);
+  assert.notEqual(curved.midX, straight.midX);
+
+  const shortDur = computeBeamDurationMs({ x: 0, y: 0 }, { x: 20, y: 10 });
+  const midDur = computeBeamDurationMs({ x: 700, y: 382 }, { x: 470, y: 650 });
+  const longDur = computeBeamDurationMs({ x: 0, y: 0 }, { x: 2000, y: 2000 });
+  assert.ok(shortDur >= 960 && shortDur <= 1280);
+  assert.ok(midDur >= 960 && midDur <= 1280);
+  assert.ok(longDur >= 960 && longDur <= 1280);
+  assert.ok(shortDur <= midDur && midDur <= longDur, 'Beam duration must scale monotonically with distance');
 });

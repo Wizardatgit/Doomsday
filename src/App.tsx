@@ -18,6 +18,7 @@ import {
 import { BEGINNER_12_IDS, TITLES, formatTitleWithYear, searchCatalog, titlesById } from './data/index.ts';
 import type { AppView } from './data/index.ts';
 import { resolveEscapeDismissal, useAppState } from './state/useAppState.ts';
+import { getDoomsdayCountdown } from './lib/releaseMode.ts';
 import { useDialogA11y } from './lib/useDialogA11y.ts';
 import { ImageLightboxProvider, TvaLogoMark } from './components/TvaArt.tsx';
 import { DossierDrawer } from './components/DossierDrawer.tsx';
@@ -31,25 +32,13 @@ import { RealitiesAtlas } from './components/RealitiesAtlas.tsx';
 import { ThreadsTracker } from './components/ThreadsTracker.tsx';
 import { PathFinder } from './components/PathFinder.tsx';
 
-function getDoomsdayCountdown() {
-  const diff = Math.max(0, new Date('2026-12-18T00:00:00').getTime() - Date.now());
-  return {
-    days: Math.floor(diff / 86_400_000),
-    hours: Math.floor((diff % 86_400_000) / 3_600_000),
-    mins: Math.floor((diff % 3_600_000) / 60_000),
-    secs: Math.floor((diff % 60_000) / 1000),
-  };
-}
-
-const NAV_ITEMS: { id: AppView; label: string; icon: typeof Home }[] = [
-  { id: 'hub', label: 'Desk Overview', icon: Home },
-  { id: 'graph', label: 'CRT Multiverse Web', icon: Network },
-  { id: 'timeline', label: 'Timeline Reel', icon: Clock },
-  { id: 'dossiers', label: 'Personnel Mugshots', icon: Users },
-  { id: 'factions', label: 'Faction Dossiers', icon: Shield },
-  { id: 'realities', label: 'Realities & Places', icon: Globe2 },
-  { id: 'threads', label: 'Case Threads', icon: Flame },
-  { id: 'pathfinder', label: 'Path Tracer', icon: GitBranch },
+const NAV_ITEMS: { id: AppView; label: string; icon: typeof Home; matchViews?: AppView[] }[] = [
+  { id: 'hub', label: 'Home Desk', icon: Home },
+  { id: 'timeline', label: 'Watch Order', icon: Clock },
+  { id: 'graph', label: 'Multiverse Web', icon: Network, matchViews: ['graph', 'pathfinder'] },
+  { id: 'dossiers', label: 'Cast & Teams', icon: Users, matchViews: ['dossiers', 'factions'] },
+  { id: 'threads', label: 'Evidence Board', icon: Flame },
+  { id: 'realities', label: 'Realities Atlas', icon: Globe2 },
 ];
 
 export function App() {
@@ -100,12 +89,15 @@ export function App() {
     window.scrollTo({ top: 0 });
   }, [activeView]);
 
-  const [countdown, setCountdown] = useState(getDoomsdayCountdown);
+  const [countdown, setCountdown] = useState(() => getDoomsdayCountdown());
 
   useEffect(() => {
     const id = window.setInterval(() => setCountdown(getDoomsdayCountdown()), 1000);
     return () => window.clearInterval(id);
   }, []);
+
+  const releaseLockdownActive = countdown.released && !watchedSet.has('avengers-doomsday');
+  const effectiveSpoilerShield = spoilerShield || releaseLockdownActive;
 
   const watchProgress = useMemo(() => {
     const essentials = TITLES.filter((t) => t.importance === 'essential');
@@ -205,19 +197,26 @@ export function App() {
 
         {/* Amber LCD Readout */}
         <div className="rounded border-2 border-[#3c2d22] bg-[#0b0806] px-2.5 py-1.5 shadow-inner flex items-center justify-between gap-2">
-          <div className="text-[10px] font-mono-code uppercase text-[#d6a34f] leading-tight">
+          <div className="text-[11px] font-mono-code uppercase text-[#d6a34f] leading-tight">
             <div>CONVERGENCE</div>
-            <div className="text-[#b5a287]">DEC 18, 2026</div>
+            <div className="text-[#c9b393]">DEC 18, 2026</div>
           </div>
-          <div className="text-right font-mono-code leading-tight tabular-nums">
-            <div className="text-sm font-bold text-[#f59e0b] tracking-wide">
-              T-{countdown.days}D
+          {countdown.released ? (
+            <div className="text-right font-mono-code leading-tight">
+              <div className="text-xs font-bold text-emerald-400 tracking-wide">NOW IN THEATERS</div>
+              <div className="text-[11px] text-[#c58f36]">RELEASED</div>
             </div>
-            <div className="text-[9px] text-[#c58f36]">
-              {String(countdown.hours).padStart(2, '0')}:{String(countdown.mins).padStart(2, '0')}:
-              {String(countdown.secs).padStart(2, '0')}
+          ) : (
+            <div className="text-right font-mono-code leading-tight tabular-nums">
+              <div className="text-sm font-bold text-[#f59e0b] tracking-wide">
+                T-{countdown.days}D
+              </div>
+              <div className="text-[11px] text-[#c58f36]">
+                {String(countdown.hours).padStart(2, '0')}:{String(countdown.mins).padStart(2, '0')}:
+                {String(countdown.secs).padStart(2, '0')}
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Search Field */}
@@ -262,9 +261,9 @@ export function App() {
         </div>
 
         {/* Indexed Filing Tabs */}
-        <nav className="space-y-0.5" aria-label="Primary sections">
-          {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
-            const active = activeView === id;
+        <nav className="space-y-1" aria-label="Primary sections">
+          {NAV_ITEMS.map(({ id, label, icon: Icon, matchViews }) => {
+            const active = activeView === id || Boolean(matchViews?.includes(activeView));
             return (
               <button
                 key={id}
@@ -274,7 +273,7 @@ export function App() {
                   setMobileMenuOpen(false);
                 }}
                 aria-current={active ? 'page' : undefined}
-                className={`w-full flex items-center gap-2 rounded px-2.5 py-1.5 text-xs font-mono-code transition-colors ${
+                className={`w-full flex items-center gap-2 rounded px-2.5 py-2 text-xs font-mono-code transition-colors ${
                   active
                     ? 'bg-[#f59e0b] text-[#17110c] font-bold shadow-sm'
                     : 'text-[#e0cfb0] hover:bg-[#281f18] hover:text-[#faf3e3]'
@@ -288,8 +287,8 @@ export function App() {
         </nav>
       </div>
 
-      {/* Plain-English Watch Progress Card (flex-fills middle gap) */}
-      <div className="flex-1 min-h-0 flex flex-col justify-between rounded border border-[#3c2d22] bg-[#0e0a07] p-2 gap-1 shadow-inner">
+      {/* Plain-English Watch Progress Card */}
+      <div className="shrink-0 flex flex-col rounded border border-[#3c2d22] bg-[#0e0a07] p-2.5 gap-2.5 shadow-inner">
         <div className="flex items-center justify-between text-[10px] font-mono-code uppercase tracking-wider">
           <span className="text-[#d6a34f] font-semibold">Watch Progress</span>
           <span className="text-emerald-400 font-bold tabular-nums">
@@ -350,22 +349,22 @@ export function App() {
               setSelectedEntity({ kind: 'title', id: watchProgress.nextTitle!.id });
               setMobileMenuOpen(false);
             }}
-            className="w-full text-left rounded border border-[#2f231a] bg-[#16100c] px-2 py-1 hover:border-[#f59e0b] transition-colors"
+            className="w-full text-left rounded border border-[#2f231a] bg-[#16100c] px-2 py-1.5 hover:border-[#f59e0b] transition-colors"
           >
-            <div className="text-[9px] font-mono-code uppercase tracking-widest text-[#b5a287]">
+            <div className="text-[11px] font-mono-code uppercase tracking-wider text-[#c9b393]">
               Up Next
             </div>
-            <div className="text-[11px] font-semibold text-[#faf3e3] truncate">
+            <div className="text-xs font-semibold text-[#faf3e3] truncate">
               {formatTitleWithYear(watchProgress.nextTitle)}
             </div>
           </button>
         ) : (
-          <div className="rounded border border-emerald-700/50 bg-emerald-950/30 px-2 py-1 text-[10px] font-mono-code text-emerald-300">
+          <div className="rounded border border-emerald-700/50 bg-emerald-950/30 px-2 py-1.5 text-[11px] font-mono-code text-emerald-300">
             All essential titles watched!
           </div>
         )}
 
-        <div className="flex items-center justify-between gap-2 text-[10px] font-mono-code border-t border-[#261c14] pt-1.5">
+        <div className="flex items-center justify-between gap-2 text-[11px] font-mono-code border-t border-[#261c14] pt-1.5">
           <button
             type="button"
             onClick={() => {
@@ -390,7 +389,7 @@ export function App() {
       </div>
 
       {/* Physical Rocker Switch Bank */}
-      <div className="shrink-0 space-y-1.5 border-t border-[#3a2c22] pt-2">
+      <div className="mt-auto shrink-0 space-y-1.5 border-t border-[#3a2c22] pt-2">
         <div className="text-[10px] font-mono-code uppercase tracking-widest text-[#d6a34f]">
           SECURITY SWITCHES
         </div>
@@ -442,13 +441,24 @@ export function App() {
     </div>
   );
 
+  const isFullBleedGraph = activeView === 'graph';
+
   return (
     <ImageLightboxProvider>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-[#1d1610] focus:px-3 focus:py-2 focus:text-xs focus:font-mono-code focus:font-bold focus:text-[#f59e0b] focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
       <div
         data-view={activeView}
-        className="min-h-screen flex flex-col lg:flex-row relative tva-desk-stage"
+        className={`${
+          isFullBleedGraph ? 'h-dvh overflow-hidden' : 'min-h-screen'
+        } flex flex-col lg:flex-row relative tva-desk-stage`}
       >
       {/* Living Architect's Comic Blueprint Backdrop & Pinned Clippings */}
+      {!isFullBleedGraph && (
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 lg:left-64 w-full lg:w-[calc(100%-16rem)] h-full overflow-hidden z-0"
@@ -534,9 +544,7 @@ export function App() {
                   ? 'CASE BOARD // 15 THREADS'
                   : activeView === 'realities'
                     ? 'CARTOGRAPHY // 16 PLANES'
-                    : activeView === 'graph'
-                      ? 'CRT SCOPE // ACTIVE'
-                      : 'ANCHOR E-828 // LABS'}
+                    : 'ANCHOR E-828 // LABS'}
             </text>
             <text x="48" y="792">BRANCH E-10005 // MUTANT PRIME</text>
             <text x="1028" y="792">CONVERGENCE // 2026</text>
@@ -569,13 +577,6 @@ export function App() {
             <g fill="none" stroke="#6d28d9" opacity="0.14" strokeWidth="1.2">
               <circle cx="150" cy="180" r="105" strokeDasharray="6 5" />
               <ellipse cx="1020" cy="640" rx="140" ry="62" transform="rotate(-18 1020 640)" />
-            </g>
-          )}
-
-          {activeView === 'graph' && (
-            <g fill="none" stroke="#b45309" opacity="0.18" strokeWidth="1.3">
-              <circle cx="600" cy="420" r="350" strokeDasharray="3 8" />
-              <path d="M40 420 H120 M1080 420 H1160" />
             </g>
           )}
 
@@ -619,9 +620,10 @@ export function App() {
           </g>
         </svg>
       </div>
+      )}
 
       {/* Mobile Top Hardware Strip */}
-      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-2.5 bg-[#1b1511] text-[#faf3e3] border-b border-[#3a2c22]">
+      <header className="lg:hidden shrink-0 sticky top-0 z-30 flex items-center justify-between px-4 py-2.5 bg-[#1b1511] text-[#faf3e3] border-b border-[#3a2c22]">
         <button
           type="button"
           onClick={() => setActiveView('hub')}
@@ -678,19 +680,114 @@ export function App() {
 
       {/* Right Bright Cream Archival Desk Workspace */}
       <main
-        className="relative z-10 flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6 max-w-6xl mx-auto w-full"
+        id="main-content"
+        className={
+          isFullBleedGraph
+            ? 'relative z-10 flex-1 min-h-0 min-w-0 w-full p-0 overflow-hidden'
+            : 'relative z-10 flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6 max-w-6xl mx-auto w-full'
+        }
         onClick={() => setSearchOpen(false)}
       >
-        <div key={activeView} className="tva-view-enter">
+        {releaseLockdownActive && isFullBleedGraph && (
+          <div className="absolute top-16 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 rounded-full border border-red-400/35 bg-[#120909]/85 backdrop-blur-md px-4 py-1.5 shadow-xl max-w-[92%]">
+            <span className="text-[11px] font-mono-code font-bold uppercase text-red-200 truncate">
+              DOOMSDAY IN THEATERS // SPOILER LOCKDOWN
+            </span>
+            <button
+              type="button"
+              onClick={() => toggleWatched('avengers-doomsday')}
+              className="rounded-full bg-[#047857] px-3 py-1 text-[11px] font-mono-code font-bold text-white hover:bg-[#065f46] shrink-0"
+            >
+              I've Seen Avengers: Doomsday!
+            </button>
+          </div>
+        )}
+
+        {releaseLockdownActive && !isFullBleedGraph && (
+          <div className="mb-5 tva-folder rounded-md p-3.5 sm:p-4 border-l-4 border-l-[#b91c1c] bg-[#fef2f2] flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-0.5 min-w-0">
+              <div className="text-[11px] font-mono-code font-bold uppercase text-[#991b1b]">
+                AVENGERS: DOOMSDAY IS NOW IN THEATERS // SPOILER LOCKDOWN ACTIVE
+              </div>
+              <p className="text-xs text-[#450a0a]">
+                Unwatched plot beats are automatically shielded so nothing gets spoiled before you see the movie.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => toggleWatched('avengers-doomsday')}
+              className="rounded bg-[#047857] px-3.5 py-2 text-xs font-mono-code font-bold text-white hover:bg-[#065f46] shrink-0"
+            >
+              I've Seen Avengers: Doomsday!
+            </button>
+          </div>
+        )}
+
+        {activeView === 'pathfinder' && (
+          <div className="mb-3 inline-flex flex-wrap items-center gap-1.5 tva-folder rounded-md p-1.5">
+            <div role="group" aria-label="Multiverse Web views" className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                aria-pressed={false}
+                onClick={() => setActiveView('graph')}
+                className="inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-mono-code font-bold transition-colors bg-[#fffaf0] text-[#61503e] hover:text-[#1d1610] border border-[#cbb895]"
+              >
+                <Network className="w-3.5 h-3.5" /> Story Maps
+              </button>
+              <button
+                type="button"
+                aria-pressed={true}
+                onClick={() => setActiveView('pathfinder')}
+                className="inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-mono-code font-bold transition-colors bg-[#1d1610] text-[#f59e0b]"
+              >
+                <GitBranch className="w-3.5 h-3.5" /> Connect Two Dots (Path Tracer)
+              </button>
+            </div>
+          </div>
+        )}
+
+        {(activeView === 'dossiers' || activeView === 'factions') && (
+          <div className="mb-3 inline-flex flex-wrap items-center gap-1.5 tva-folder rounded-md p-1.5">
+            <div role="group" aria-label="Cast and Teams views" className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                aria-pressed={activeView === 'dossiers'}
+                onClick={() => setActiveView('dossiers')}
+                className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-mono-code font-bold transition-colors ${
+                  activeView === 'dossiers'
+                    ? 'bg-[#1d1610] text-[#f59e0b]'
+                    : 'bg-[#fffaf0] text-[#61503e] hover:text-[#1d1610] border border-[#cbb895]'
+                }`}
+              >
+                <Users className="w-3.5 h-3.5" /> Mugshot Pinboard
+              </button>
+              <button
+                type="button"
+                aria-pressed={activeView === 'factions'}
+                onClick={() => setActiveView('factions')}
+                className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-mono-code font-bold transition-colors ${
+                  activeView === 'factions'
+                    ? 'bg-[#1d1610] text-[#f59e0b]'
+                    : 'bg-[#fffaf0] text-[#61503e] hover:text-[#1d1610] border border-[#cbb895]'
+                }`}
+              >
+                <Shield className="w-3.5 h-3.5" /> Faction Dossiers (8)
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div key={activeView} className={isFullBleedGraph ? 'w-full h-full' : 'tva-view-enter'}>
         {activeView === 'hub' && (
           <CommandHub
             watchedSet={watchedSet}
-            spoilerShield={spoilerShield}
+            spoilerShield={effectiveSpoilerShield}
             showTheories={showTheories}
             tmdbApiKey={tmdbApiKey}
             welcomeExpanded={welcomeExpanded}
             onToggleWelcome={toggleWelcomeExpanded}
             onOpenBeginnerPath={openBeginnerWatchPath}
+            onToggleWatched={toggleWatched}
             onSelect={setSelectedEntity}
             onNavigate={setActiveView}
             onOpenFaction={(factionId) => {
@@ -711,13 +808,15 @@ export function App() {
             focusKey={graphFocusKey}
             onClearFocusKey={() => setGraphFocusKey(null)}
             onSelect={setSelectedEntity}
+            onTracePath={traceFromEntity}
+            onOpenPathFinder={() => setActiveView('pathfinder')}
           />
         )}
 
         {activeView === 'timeline' && (
           <SacredTimeline
             watchedSet={watchedSet}
-            spoilerShield={spoilerShield}
+            spoilerShield={effectiveSpoilerShield}
             tmdbApiKey={tmdbApiKey}
             timelinePreset={timelinePreset}
             onChangePreset={setTimelinePreset}
@@ -730,7 +829,7 @@ export function App() {
         {activeView === 'dossiers' && (
           <CharacterDirectory
             watchedSet={watchedSet}
-            spoilerShield={spoilerShield}
+            spoilerShield={effectiveSpoilerShield}
             tmdbApiKey={tmdbApiKey}
             onSelect={setSelectedEntity}
           />
@@ -739,7 +838,7 @@ export function App() {
         {activeView === 'factions' && (
           <FactionsHub
             watchedSet={watchedSet}
-            spoilerShield={spoilerShield}
+            spoilerShield={effectiveSpoilerShield}
             tmdbApiKey={tmdbApiKey}
             initialExpandedFactionId={focusedFactionId}
             onClearInitialFaction={() => setFocusedFactionId(null)}
@@ -750,7 +849,7 @@ export function App() {
         {activeView === 'realities' && (
           <RealitiesAtlas
             watchedSet={watchedSet}
-            spoilerShield={spoilerShield}
+            spoilerShield={effectiveSpoilerShield}
             onSelect={setSelectedEntity}
           />
         )}
@@ -758,7 +857,7 @@ export function App() {
         {activeView === 'threads' && (
           <ThreadsTracker
             watchedSet={watchedSet}
-            spoilerShield={spoilerShield}
+            spoilerShield={effectiveSpoilerShield}
             showTheories={showTheories}
             tmdbApiKey={tmdbApiKey}
             onSelect={setSelectedEntity}
@@ -773,13 +872,14 @@ export function App() {
             onChangeTarget={setPathTargetKey}
             showTheories={showTheories}
             watchedSet={watchedSet}
-            spoilerShield={spoilerShield}
+            spoilerShield={effectiveSpoilerShield}
             tmdbApiKey={tmdbApiKey}
             onSelect={setSelectedEntity}
           />
         )}
         </div>
 
+        {!isFullBleedGraph && (
         <footer className="mt-10 border-t border-[#cbb895] pt-4 pb-6 text-[11px] text-[#61503e] leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <p>
             Title posters &amp; actor portraits fetched live via{' '}
@@ -797,6 +897,7 @@ export function App() {
             Optional key search uses the TMDB API but is not endorsed or certified by TMDB.
           </p>
         </footer>
+        )}
       </main>
 
       <DossierDrawer
@@ -807,7 +908,7 @@ export function App() {
         onTracePath={traceFromEntity}
         watchedSet={watchedSet}
         onToggleWatched={toggleWatched}
-        spoilerShield={spoilerShield}
+        spoilerShield={effectiveSpoilerShield}
         showTheories={showTheories}
         tmdbApiKey={tmdbApiKey}
       />

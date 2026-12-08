@@ -221,8 +221,20 @@ export function PathFinder({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-dashed border-[#d6c6a5]">
-          <div className="flex flex-wrap gap-1.5 pt-1">
+        <div className="space-y-2 pt-2 border-t border-dashed border-[#d6c6a5]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] font-mono-code font-bold uppercase text-[#61503e]">
+              Quick Presets
+            </span>
+            <button
+              type="button"
+              onClick={handleRandomTrace}
+              className="inline-flex items-center gap-1.5 rounded bg-[#1b1511] px-3 py-1.5 text-[11px] font-mono-code font-bold uppercase text-[#f59e0b] border border-[#3a2c22] hover:border-[#f59e0b] shrink-0"
+            >
+              <Shuffle className="w-3.5 h-3.5" /> Random Trace
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5">
             {QUICK_PAIRS.map((q) => {
               const active = originKey === q.from && targetKey === q.to;
               return (
@@ -234,24 +246,18 @@ export function PathFinder({
                     onChangeOrigin(q.from);
                     onChangeTarget(q.to);
                   }}
-                  className={`rounded border px-2.5 py-1 text-[11px] font-mono-code transition-colors ${
+                  className={`rounded border px-2.5 py-1.5 text-[11px] font-mono-code text-left truncate transition-colors ${
                     active
                       ? 'border-[#b45309] bg-[#b45309] text-white font-bold shadow-xs'
                       : 'border-[#cbb895] bg-[#fffaf0] text-[#61503e] hover:border-[#b45309] hover:text-[#9a3412]'
                   }`}
+                  title={q.label}
                 >
                   {q.label}
                 </button>
               );
             })}
           </div>
-          <button
-            type="button"
-            onClick={handleRandomTrace}
-            className="inline-flex items-center gap-1.5 rounded bg-[#1b1511] px-3 py-1.5 text-[11px] font-mono-code font-bold uppercase text-[#f59e0b] border border-[#3a2c22] hover:border-[#f59e0b] shrink-0"
-          >
-            <Shuffle className="w-3.5 h-3.5" /> Random Trace
-          </button>
         </div>
       </div>
 
@@ -315,7 +321,7 @@ export function PathFinder({
           </div>
 
           {/* 2-Column Spread: Evidence Board Chain (left) + Route Brief Sidebar (right) */}
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 p-4 sm:p-5">
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 p-4 sm:p-5 items-start">
             {/* Left: Evidence Board Rail + Rich Dossier Cards */}
             <div className="xl:col-span-8 bg-[#f4ebd8]/65 rounded-md border border-[#d6c6a5] p-3.5 sm:p-4 space-y-1">
               <div className="flex items-center justify-between gap-2 pb-2 border-b border-dashed border-[#cbb895] text-[10px] font-mono-code uppercase font-bold text-[#9a3412]">
@@ -494,7 +500,7 @@ export function PathFinder({
             </div>
 
             {/* Right: Route Brief & Connected Intel Sidebar */}
-            <aside className="xl:col-span-4 space-y-4">
+            <aside className="xl:col-span-4 space-y-4 xl:sticky xl:top-6">
               <div className="tva-sheet rounded-md p-4 space-y-3 border-t-[3px] border-t-[#b45309]">
                 <div className="flex items-center justify-between gap-2 border-b border-dashed border-[#d4c3a3] pb-2">
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-mono-code font-bold uppercase text-[#9a3412]">

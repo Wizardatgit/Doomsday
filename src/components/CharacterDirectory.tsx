@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { ArrowRight, RotateCcw, Search } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, Paperclip, RotateCcw, Search, X } from 'lucide-react';
 import {
   CHARACTERS,
   FACTIONS,
@@ -28,6 +28,25 @@ export function CharacterDirectory({
   const [factionFilter, setFactionFilter] = useState('all');
   const [realityFilter, setRealityFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState<'all' | DoomsdayStatus>('all');
+  const [openVariants, setOpenVariants] = useState<Set<string>>(() => new Set());
+
+  useEffect(() => {
+    if (openVariants.size === 0) return;
+    const closeAll = () => setOpenVariants(new Set());
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeAll();
+    };
+    window.addEventListener('click', closeAll);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('click', closeAll);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [openVariants.size]);
+
+  const toggleVariantNote = (id: string) => {
+    setOpenVariants((prev) => (prev.has(id) ? new Set() : new Set([id])));
+  };
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -130,87 +149,163 @@ export function CharacterDirectory({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-stretch">
         {filtered.map((c) => {
           const faction = factionsById.get(c.factionId);
           const originR = realitiesById.get(c.originRealityId);
           const currentR = realitiesById.get(c.currentRealityId);
           const lastTitle = titlesById.get(c.lastSeenTitleId);
+          const variantList = c.otherPortrayals ?? [];
+          const variantsOpen = openVariants.has(c.id);
+          const compactAlias = c.alias.split('(')[0]!.trim() || c.alias;
 
           return (
             <div
               key={c.id}
               onClick={() => onSelect({ kind: 'character', id: c.id })}
-              className="tva-folder tva-comic-corner rounded-md p-3.5 cursor-pointer hover:border-[#b45309] transition-colors flex gap-3.5 items-start border-t-[3px]"
+              className={`relative tva-folder tva-comic-corner rounded-md p-3.5 cursor-pointer hover:border-[#b45309] transition-colors flex flex-col gap-3 border-t-[3px] ${
+                variantsOpen ? 'z-30' : 'z-0'
+              }`}
               style={{ borderTopColor: faction?.color ?? '#c2410c' }}
             >
-              <EntityVisual
-                variant="polaroid"
-                code={c.catalogCode}
-                title={c.name}
-                subtitle={c.alias}
-                accentColor={faction?.color ?? '#c2410c'}
-                emblem={faction?.emblem ?? 'tva'}
-                wikiPage={c.wikiPage}
-                tmdbQuery={personTmdbQuery(c.actor)}
-                tmdbApiKey={tmdbApiKey}
-                compact
-              />
-              <div className="min-w-0 flex-1 space-y-1.5">
-                <div className="flex flex-wrap items-center justify-between gap-1">
-                  <span
-                    className="tva-ink-stamp tva-stamp-angled bg-[#fffaf0] text-[#1d1610]"
-                    style={{
-                      borderColor: faction?.color ?? '#b45309',
-                    }}
-                  >
+              <div className="flex gap-3.5 items-start flex-1">
+                <EntityVisual
+                  variant="polaroid"
+                  code={c.catalogCode}
+                  title={c.name}
+                  subtitle={compactAlias}
+                  accentColor={faction?.color ?? '#c2410c'}
+                  emblem={faction?.emblem ?? 'tva'}
+                  wikiPage={c.wikiPage}
+                  tmdbQuery={personTmdbQuery(c.actor)}
+                  tmdbApiKey={tmdbApiKey}
+                  compact
+                />
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-1">
                     <span
-                      className="w-1.5 h-1.5 rounded-full shrink-0"
-                      style={{ backgroundColor: faction?.color ?? '#b45309' }}
-                      aria-hidden="true"
-                    />
-                    {faction?.shortName}
-                  </span>
-                  <span className="text-[10px] font-mono-code uppercase font-semibold text-[#61503e]">
-                    {c.doomsdayStatus}
-                  </span>
+                      className="tva-ink-stamp tva-stamp-angled bg-[#fffaf0] text-[#1d1610]"
+                      style={{
+                        borderColor: faction?.color ?? '#b45309',
+                      }}
+                    >
+                      <span
+                        className="w-1.5 h-1.5 rounded-full shrink-0"
+                        style={{ backgroundColor: faction?.color ?? '#b45309' }}
+                        aria-hidden="true"
+                      />
+                      {faction?.shortName}
+                    </span>
+                    <span className="text-[11px] font-mono-code uppercase font-semibold text-[#61503e]">
+                      {c.doomsdayStatus}
+                    </span>
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-[#1d1610] truncate">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onSelect({ kind: 'character', id: c.id });
+                        }}
+                        className="text-left hover:text-[#9a3412] hover:underline truncate max-w-full block"
+                      >
+                        {c.name}
+                      </button>
+                    </h3>
+                    <p className="text-xs text-[#9a3412] font-medium truncate">
+                      {c.alias} · <span className="text-[#61503e]">{c.actor}</span>
+                    </p>
+                  </div>
+
+                  <div className="pt-1 border-t border-[#e1d4b9] space-y-1 text-[11px] font-mono-code">
+                    <div className="flex items-center gap-1 text-[#61503e] flex-wrap">
+                      <span>{originR?.code}</span>
+                      {c.currentRealityId !== c.originRealityId && (
+                        <>
+                          <ArrowRight className="w-3 h-3 text-[#c2410c]" />
+                          <span className="text-[#9a3412] font-bold">{currentR?.code}</span>
+                        </>
+                      )}
+                      <span>· {lastTitle?.title}</span>
+                    </div>
+                    <Redactable titleIds={[c.lastSeenTitleId]} watchedSet={watchedSet} spoilerShield={spoilerShield}>
+                      <p className="text-[11px] font-sans font-medium text-[#047857] truncate">
+                        {c.lastKnownStatus}
+                      </p>
+                    </Redactable>
+                  </div>
+
+                  {variantList.length > 0 && (
+                    <div className="pt-1">
+                      <button
+                        type="button"
+                        aria-expanded={variantsOpen}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleVariantNote(c.id);
+                        }}
+                        className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[11px] font-mono-code font-bold transition-colors ${
+                          variantsOpen
+                            ? 'border-[#1d1610] bg-[#1d1610] text-[#f59e0b]'
+                            : 'border-[#b45309]/50 bg-[#fef3c7]/70 text-[#92400e] hover:border-[#b45309]'
+                        }`}
+                      >
+                        <Paperclip className="w-3 h-3" />
+                        {variantsOpen ? 'Hide Variants' : `Variant Note (${variantList.length})`}
+                      </button>
+                    </div>
+                  )}
                 </div>
-                <div>
-                  <h3 className="text-sm font-bold text-[#1d1610] truncate">
+              </div>
+
+              {variantsOpen && variantList.length > 0 && (
+                <div
+                  role="region"
+                  aria-label={`${c.name} variant and recast notes`}
+                  onClick={(e) => e.stopPropagation()}
+                  className="absolute left-2.5 right-2.5 top-full mt-1.5 z-30 rounded border-2 border-[#b45309]/70 bg-[#fef9c3] p-3 space-y-2 shadow-2xl"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-mono-code font-bold uppercase text-[#9a3412]">
+                      Paperclipped Variant / Recast Log
+                    </span>
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        onSelect({ kind: 'character', id: c.id });
+                        setOpenVariants(new Set());
                       }}
-                      className="text-left hover:text-[#9a3412] hover:underline truncate max-w-full block"
+                      aria-label="Close variant note"
+                      className="rounded p-0.5 text-[#9a3412] hover:bg-[#fde68a] hover:text-[#1d1610]"
                     >
-                      {c.name}
+                      <X className="w-3.5 h-3.5" />
                     </button>
-                  </h3>
-                  <p className="text-xs text-[#9a3412] font-medium truncate">
-                    {c.alias} · <span className="text-[#61503e]">{c.actor}</span>
-                  </p>
-                </div>
-
-                <div className="pt-1 border-t border-[#e1d4b9] space-y-1 text-[11px] font-mono-code">
-                  <div className="flex items-center gap-1 text-[#61503e] flex-wrap">
-                    <span>{originR?.code}</span>
-                    {c.currentRealityId !== c.originRealityId && (
-                      <>
-                        <ArrowRight className="w-3 h-3 text-[#c2410c]" />
-                        <span className="text-[#9a3412] font-bold">{currentR?.code}</span>
-                      </>
-                    )}
-                    <span>· {lastTitle?.title}</span>
                   </div>
-                  <Redactable titleIds={[c.lastSeenTitleId]} watchedSet={watchedSet} spoilerShield={spoilerShield}>
-                    <p className="text-[11px] font-sans font-medium text-[#047857] truncate">
-                      {c.lastKnownStatus}
-                    </p>
-                  </Redactable>
+                  {variantList.map((v, idx) => (
+                    <div key={`${v.actor}-${idx}`} className="text-xs text-[#1d1610] space-y-0.5 border-t border-dashed border-[#d4c3a3] pt-1.5 first:border-none first:pt-0">
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <span className="font-bold">
+                          {v.actor} {v.realityCode ? `(${v.realityCode})` : ''}
+                        </span>
+                        {v.relatedCharacterId && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onSelect({ kind: 'character', id: v.relatedCharacterId! });
+                            }}
+                            className="text-[11px] font-mono-code font-bold text-[#9a3412] hover:underline"
+                          >
+                            Open Variant →
+                          </button>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-[#4a3b2c] leading-snug">{v.context}</p>
+                    </div>
+                  ))}
                 </div>
-              </div>
+              )}
             </div>
           );
         })}

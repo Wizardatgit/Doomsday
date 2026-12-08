@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { CHARACTERS, REALITIES, TITLES, titlesById } from '../src/data/index.ts';
+import { CHARACTERS, REALITIES, THREADS, TITLES, titlesById } from '../src/data/index.ts';
 
 const TIER1_NON_WIKI_HOSTS = new Set([
   'www.marvel.com',
@@ -270,11 +270,15 @@ test('title keyCharacterIds sync with character first/last bounds, title wikiPag
     }
   }
 
-  for (const t of TITLES) {
-    const wikiSrc = t.sources?.find((s) => s.url.includes('en.wikipedia.org/wiki/'));
-    if (wikiSrc && t.wikiPage) {
-      const slug = decodeURIComponent(wikiSrc.url.split('/wiki/')[1]!);
-      assert.equal(t.wikiPage, slug, `Title ${t.id} wikiPage ${t.wikiPage} disagrees with source URL ${slug}`);
+  for (const entry of [...TITLES, ...CHARACTERS, ...THREADS]) {
+    for (const src of entry.sources ?? []) {
+      const host = new URL(src.url).hostname.toLowerCase();
+      assert.equal(
+        host === 'wikipedia.org' || host.endsWith('.wikipedia.org'),
+        false,
+        `Entry ${entry.id} must not cite Wikipedia in sources[] (${src.url})`,
+      );
+      assert.ok(src.url.startsWith('https://'), `Entry ${entry.id} must use https:// (${src.url})`);
     }
   }
 

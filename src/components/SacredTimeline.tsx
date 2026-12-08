@@ -76,31 +76,6 @@ export function SacredTimeline({
     );
   }, [orderMode, eraFilter, realityFilter, timelinePreset, watchFilter, watchedSet]);
 
-  const eraGroups = useMemo(() => {
-    const groups: {
-      key: string;
-      badge: string;
-      title: string;
-      accentColor: string;
-      items: typeof filteredTitles;
-    }[] = [];
-    for (const t of filteredTitles) {
-      const last = groups[groups.length - 1];
-      if (!last || last.title !== t.eraLabel) {
-        groups.push({
-          key: `${t.era}-${t.eraLabel}-${groups.length}`,
-          badge: t.era.toUpperCase(),
-          title: t.eraLabel,
-          accentColor: realitiesById.get(t.realityId)?.color ?? '#c2410c',
-          items: [t],
-        });
-      } else {
-        last.items.push(t);
-      }
-    }
-    return groups;
-  }, [filteredTitles]);
-
   return (
     <div className="space-y-5">
       <ViewHeroBanner
@@ -251,13 +226,16 @@ export function SacredTimeline({
             </button>
           )}
 
-          <div className="ml-auto flex flex-wrap gap-1.5">
+          <div className="w-full flex flex-wrap items-center gap-1.5 border-t border-dashed border-[#d6c6a5] pt-2">
+            <span className="text-[11px] font-mono-code font-bold uppercase text-[#61503e] mr-1">
+              Quick Mark Watched:
+            </span>
             {(['phase-1', 'phase-2', 'phase-3', 'phase-4', 'phase-5', 'phase-6'] as TitleEra[]).map((era) => (
               <button
                 key={era}
                 type="button"
                 onClick={() => onMarkEraWatched(era, true)}
-                className="rounded border border-[#cbb895] bg-[#fffaf0] px-2 py-1 text-[10px] font-mono-code uppercase font-semibold text-[#61503e] hover:border-[#047857] hover:text-[#047857]"
+                className="rounded border border-[#cbb895] bg-[#fffaf0] px-2 py-1 text-[11px] font-mono-code uppercase font-semibold text-[#61503e] hover:border-[#047857] hover:text-[#047857]"
                 title={`Mark all ${era} titles as watched`}
               >
                 ✓ {era}
@@ -286,89 +264,78 @@ export function SacredTimeline({
       </div>
 
       {viewLayout === 'grid' ? (
-        <div className="space-y-6">
-          {eraGroups.map((group) => (
-            <section key={group.key} className="space-y-3">
-              <SectionDivider
-                badge={group.badge}
-                title={group.title}
-                accentColor={group.accentColor}
-              />
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
-                {group.items.map((t) => {
-                  const reality = realitiesById.get(t.realityId);
-                  const watched = watchedSet.has(t.id);
-                  const color = reality?.color ?? '#c2410c';
-                  const tierBorder =
-                    t.importance === 'essential'
-                      ? '#c2410c'
-                      : t.importance === 'key'
-                        ? '#1d4ed8'
-                        : '#8c775c';
-                  return (
-                    <div
-                      key={t.id}
-                      onClick={() => onSelect({ kind: 'title', id: t.id })}
-                      className={`group tva-folder tva-polaroid-lift rounded-md overflow-hidden cursor-pointer flex flex-col border-t-[3px] ${
-                        t.id === 'avengers-doomsday' ? 'ring-2 ring-[#047857]' : ''
-                      }`}
-                      style={{ borderTopColor: tierBorder }}
-                    >
-                      <div className="tva-card-sheen relative bg-[#140f0c] p-2 flex items-center justify-center">
-                        <EntityVisual
-                          variant="poster"
-                          code={reality?.code ?? 'MCU'}
-                          title={t.title}
-                          subtitle={`${t.year}`}
-                          accentColor={color}
-                          emblem={t.id === 'avengers-doomsday' ? 'doom' : 'tva'}
-                          wikiPage={t.wikiPage}
-                          tmdbQuery={titleTmdbQuery(t)}
-                          tmdbApiKey={tmdbApiKey}
-                          hideZoomTrigger
-                          className="!w-full !h-44 sm:!h-48 border-0 shadow-none"
-                        />
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onToggleWatched(t.id);
-                          }}
-                          aria-label={watched ? `Unmark ${t.title}` : `Mark ${t.title} watched`}
-                          className={`absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1 rounded px-1.5 py-1 text-[10px] font-mono-code font-bold shadow ${
-                            watched
-                              ? 'bg-[#047857] text-white tva-stamp-pop'
-                              : 'bg-[#18120e]/85 text-[#f7ebd4] border border-[#cbb895]/40 hover:border-amber-400'
-                          }`}
-                        >
-                          {watched ? <CheckSquare className="w-3.5 h-3.5" /> : <Square className="w-3.5 h-3.5" />}
-                          {watched ? 'DONE' : ''}
-                        </button>
-                      </div>
-                      <div className="p-2.5 flex-1 flex flex-col justify-between gap-1 bg-[#fffaf0]">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onSelect({ kind: 'title', id: t.id });
-                          }}
-                          className={`text-left text-xs font-bold leading-snug line-clamp-2 hover:text-[#9a3412] hover:underline ${
-                            watched ? 'text-[#61503e] line-through' : 'text-[#1d1610]'
-                          }`}
-                        >
-                          {t.title}
-                        </button>
-                        <div className="flex items-center justify-between gap-1 text-[10px] font-mono-code text-[#61503e]">
-                          <span>{t.year}</span>
-                          <span className="uppercase font-semibold">{t.importance}</span>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
+          {filteredTitles.map((t) => {
+            const reality = realitiesById.get(t.realityId);
+            const watched = watchedSet.has(t.id);
+            const color = reality?.color ?? '#c2410c';
+            const tierBorder =
+              t.importance === 'essential'
+                ? '#c2410c'
+                : t.importance === 'key'
+                  ? '#1d4ed8'
+                  : '#8c775c';
+            return (
+              <div
+                key={t.id}
+                onClick={() => onSelect({ kind: 'title', id: t.id })}
+                className={`group tva-folder tva-polaroid-lift rounded-md overflow-hidden cursor-pointer flex flex-col border-t-[3px] ${
+                  t.id === 'avengers-doomsday' ? 'ring-2 ring-[#047857]' : ''
+                }`}
+                style={{ borderTopColor: tierBorder }}
+              >
+                <div className="tva-card-sheen relative bg-[#140f0c] p-2 flex items-center justify-center">
+                  <EntityVisual
+                    variant="poster"
+                    code={reality?.code ?? 'MCU'}
+                    title={t.title}
+                    subtitle={`${t.year}`}
+                    accentColor={color}
+                    emblem={t.id === 'avengers-doomsday' ? 'doom' : 'tva'}
+                    wikiPage={t.wikiPage}
+                    tmdbQuery={titleTmdbQuery(t)}
+                    tmdbApiKey={tmdbApiKey}
+                    hideZoomTrigger
+                    className="!w-full !h-44 sm:!h-48 border-0 shadow-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleWatched(t.id);
+                    }}
+                    aria-label={watched ? `Unmark ${t.title}` : `Mark ${t.title} watched`}
+                    className={`absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1 rounded px-1.5 py-1 text-[10px] font-mono-code font-bold shadow ${
+                      watched
+                        ? 'bg-[#047857] text-white tva-stamp-pop'
+                        : 'bg-[#18120e]/85 text-[#f7ebd4] border border-[#cbb895]/40 hover:border-amber-400'
+                    }`}
+                  >
+                    {watched ? <CheckSquare className="w-3.5 h-3.5" /> : <Square className="w-3.5 h-3.5" />}
+                    {watched ? 'DONE' : ''}
+                  </button>
+                </div>
+                <div className="p-2.5 flex-1 flex flex-col justify-between gap-1 bg-[#fffaf0]">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSelect({ kind: 'title', id: t.id });
+                    }}
+                    className={`text-left text-xs font-bold leading-snug line-clamp-2 hover:text-[#9a3412] hover:underline ${
+                      watched ? 'text-[#61503e] line-through' : 'text-[#1d1610]'
+                    }`}
+                  >
+                    {t.title}
+                  </button>
+                  <div className="flex items-center justify-between gap-1 text-[10px] font-mono-code text-[#61503e]">
+                    <span>{t.year}</span>
+                    <span className="uppercase font-semibold">{t.era}</span>
+                  </div>
+                </div>
               </div>
-            </section>
-          ))}
+            );
+          })}
         </div>
       ) : (
       /* Archival Filmstrip Ledger */

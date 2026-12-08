@@ -53,6 +53,13 @@ aside input:focus-visible,
   outline-color: #f59e0b;
 }
 
+.doom-web-stage button:focus-visible,
+.doom-web-stage [role="button"]:focus-visible,
+.doom-web-stage input:focus-visible {
+  outline: 2px solid #6ee7b7;
+  outline-offset: 2px;
+}
+
 h1, h2, h3, .font-display {
   font-family: var(--font-display);
 }
@@ -95,7 +102,6 @@ h1, h2, h3, .font-display {
 
 .tva-comic-corner {
   position: relative;
-  overflow: hidden;
 }
 
 .tva-comic-corner::after {
@@ -123,6 +129,32 @@ h1, h2, h3, .font-display {
   border-left: 1px dashed rgba(140, 106, 56, 0.35);
   border-right: 1px dashed rgba(140, 106, 56, 0.35);
   box-shadow: 0 1px 2px rgba(29, 22, 16, 0.16);
+  z-index: 15;
+}
+
+/* Detective Corkboard Surface & Red Pushpin */
+.tva-corkboard {
+  background-color: #d8c29b;
+  background-image:
+    radial-gradient(rgba(90, 61, 30, 0.12) 1px, transparent 1px),
+    radial-gradient(rgba(165, 118, 62, 0.12) 1px, transparent 1px);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+  border: 3px solid #78552e;
+  box-shadow: inset 0 2px 12px rgba(45, 31, 18, 0.22), 0 6px 18px rgba(35, 24, 12, 0.12);
+}
+
+.tva-pushpin {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #f87171, #b91c1c 70%, #7f1d1d);
+  border: 1.5px solid #450a0a;
+  box-shadow: 0 2px 4px rgba(29, 22, 16, 0.45);
   z-index: 15;
 }
 
@@ -230,8 +262,8 @@ h1, h2, h3, .font-display {
 }
 
 .tva-desk-stage[data-view='graph'] {
-  background-color: rgba(45, 34, 20, 0.09);
-  background-image: radial-gradient(ellipse at 52% 42%, rgba(245, 158, 11, 0.1) 0%, rgba(28, 21, 16, 0.12) 74%);
+  background-color: #030907;
+  background-image: none;
 }
 
 .tva-desk-stage[data-view='timeline'] {
@@ -478,6 +510,143 @@ h1, h2, h3, .font-display {
   animation: crt-spark-twinkle 4.4s ease-in-out infinite;
 }
 
+/* Doctor Doom Full-Bleed Liquid-Glass Multiverse Web */
+.doom-web-stage {
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 48%, rgba(6, 78, 59, 0.42) 0%, rgba(3, 18, 13, 0.72) 52%, #020605 100%),
+    #020605;
+}
+
+.doom-glass-pill {
+  background: rgba(6, 12, 10, 0.8);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(197, 143, 54, 0.28);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(245, 213, 142, 0.14),
+    inset 0 -1px 0 rgba(16, 185, 129, 0.12);
+}
+
+.doom-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.doom-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.doom-drop-node {
+  transition: transform 960ms cubic-bezier(0.22, 1, 0.36, 1), opacity 520ms ease;
+}
+
+.doom-drop-inner {
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.doom-drop-node:hover .doom-drop-inner,
+.doom-drop-node:focus-visible .doom-drop-inner {
+  transform: scale(1.06);
+}
+
+.doom-drop-node:active .doom-drop-inner {
+  transform: scale(0.97);
+}
+
+@keyframes doomDropBreathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.24;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.48;
+  }
+}
+
+@keyframes doomWaterRipple {
+  0% {
+    transform: scale(1);
+    opacity: 0.88;
+  }
+  100% {
+    transform: scale(2.35);
+    opacity: 0;
+  }
+}
+
+@keyframes doomBeamTravel {
+  0% {
+    stroke-dashoffset: 24;
+    opacity: 0.94;
+  }
+  84% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -102;
+    opacity: 0;
+  }
+}
+
+@keyframes doomImpactRipple {
+  0% {
+    transform: scale(0.94);
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.88;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+@keyframes doomImpactGlow {
+  0% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.07);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.doom-drop-breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: doomDropBreathe 5.8s ease-in-out infinite;
+}
+
+.doom-water-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: doomWaterRipple 1450ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.doom-beam-comet {
+  animation: doomBeamTravel var(--beam-dur, 1080ms) cubic-bezier(0.25, 0.9, 0.35, 1) forwards;
+}
+
+.doom-impact-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: doomImpactRipple 1350ms cubic-bezier(0.16, 1, 0.3, 1) var(--impact-delay, 820ms) forwards;
+}
+
+.doom-impact-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: doomImpactGlow 900ms cubic-bezier(0.22, 1, 0.36, 1) var(--impact-delay, 820ms) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tva-scanlines {
     display: none;
@@ -485,14 +654,26 @@ h1, h2, h3, .font-display {
   .crt-camera,
   .crt-node,
   .crt-node-inner,
-  .crt-edge-group {
+  .crt-edge-group,
+  .doom-drop-node,
+  .doom-drop-inner {
     transition: none;
   }
   .crt-beacon,
   .crt-reticle,
   .crt-signal-flow,
-  .crt-spark {
+  .crt-spark,
+  .doom-drop-breathe,
+  .doom-water-ripple,
+  .doom-beam-comet,
+  .doom-impact-ripple,
+  .doom-impact-glow {
     animation: none;
+  }
+  .doom-drop-node:hover .doom-drop-inner,
+  .doom-drop-node:focus-visible .doom-drop-inner,
+  .doom-drop-node:active .doom-drop-inner {
+    transform: none;
   }
 }
 
@@ -518,6 +699,20 @@ h1, h2, h3, .font-display {
   color: #f59e0b;
   border: 1px solid #000000;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* 35mm Post-Credits Stinger Sprocket Bar */
+.tva-film-sprockets {
+  height: 6px;
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0px,
+    transparent 10px,
+    rgba(245, 158, 11, 0.45) 10px,
+    rgba(245, 158, 11, 0.45) 18px,
+    transparent 18px,
+    transparent 28px
+  );
 }
 
 ::-webkit-scrollbar {

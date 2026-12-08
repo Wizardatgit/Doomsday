@@ -127,7 +127,7 @@ export function RealitiesAtlas({
           title={`Key Places Mentioned Across the Lore (${ICONIC_PLACES.length})`}
           accentColor="#c2410c"
         />
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-stretch">
           {ICONIC_PLACES.map((place) => {
             const reality = realitiesById.get(place.realityId);
             const isOpen = expandedPlaces.has(place.id);
@@ -135,13 +135,13 @@ export function RealitiesAtlas({
               <div
                 key={place.id}
                 onClick={() => onSelect({ kind: 'place', id: place.id })}
-                className="tva-folder rounded-md p-3.5 space-y-2.5 cursor-pointer hover:border-[#b45309] transition-colors"
+                className="tva-folder rounded-md p-3.5 flex flex-col gap-2.5 cursor-pointer hover:border-[#b45309] transition-colors"
               >
                 <EntityVisual
                   variant="plate"
                   code={reality?.code ?? 'SECTOR'}
                   title={place.name}
-                  subtitle={place.name}
+                  subtitle={reality?.name ?? place.name}
                   accentColor={reality?.color ?? '#c2410c'}
                   staticImagePath={place.imagePath}
                   wikiPage={place.wikiPage}
@@ -206,7 +206,7 @@ export function RealitiesAtlas({
                   </div>
                 )}
 
-                <div className="border-t border-[#e1d4b9] pt-2 flex items-center justify-between">
+                <div className="mt-auto border-t border-[#e1d4b9] pt-2 flex items-center justify-between">
                   <button
                     type="button"
                     onClick={(e) => {

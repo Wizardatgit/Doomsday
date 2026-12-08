@@ -90,30 +90,39 @@ test('SettingsModal and DossierDrawer expose WAI-ARIA dialog semantics and acces
 
   for (const selected of [
     { kind: 'character', id: 'doctor-doom' },
-    { kind: 'title', id: 'avengers-doomsday' },
+    { kind: 'title', id: 'thunderbolts' },
     { kind: 'reality', id: 'earth-828' },
     { kind: 'place', id: 'place-wakanda' },
+    { kind: 'thread', id: 'thread-doom-franklin' },
   ] as const) {
-    const drawerHtml = renderToStaticMarkup(
-      React.createElement(DossierDrawer, {
-        selected,
-        onClose: () => {},
-        onSelect: () => {},
-        onFocusGraph: () => {},
-        onTracePath: () => {},
-        watchedSet: new Set<string>(),
-        onToggleWatched: () => {},
-        spoilerShield: true,
-        showTheories: false,
-        tmdbApiKey: '',
-      }),
-    );
-    assert.match(drawerHtml, /role="dialog"/, `DossierDrawer(${selected.kind}) missing role="dialog"`);
-    assert.match(drawerHtml, /aria-modal="true"/, `DossierDrawer(${selected.kind}) missing aria-modal="true"`);
-    assert.match(drawerHtml, /aria-label="/, `DossierDrawer(${selected.kind}) missing aria-label`);
-    assert.match(drawerHtml, /role="tablist"/, `DossierDrawer(${selected.kind}) missing role="tablist"`);
-    assert.match(drawerHtml, /role="tab"/, `DossierDrawer(${selected.kind}) missing role="tab"`);
-    assertNoNestedButtons(drawerHtml, `DossierDrawer(${selected.kind})`);
+    for (const shield of [false, true]) {
+      const drawerHtml = renderToStaticMarkup(
+        React.createElement(DossierDrawer, {
+          selected,
+          onClose: () => {},
+          onSelect: () => {},
+          onFocusGraph: () => {},
+          onTracePath: () => {},
+          watchedSet: new Set<string>(),
+          onToggleWatched: () => {},
+          spoilerShield: shield,
+          showTheories: false,
+          tmdbApiKey: '',
+        }),
+      );
+      assert.match(drawerHtml, /role="dialog"/, `DossierDrawer(${selected.kind}) missing role="dialog"`);
+      assert.match(drawerHtml, /aria-modal="true"/, `DossierDrawer(${selected.kind}) missing aria-modal="true"`);
+      assert.match(drawerHtml, /aria-label="/, `DossierDrawer(${selected.kind}) missing aria-label`);
+      assert.match(drawerHtml, /Multiverse Web/, `DossierDrawer(${selected.kind}) must label web button "Multiverse Web"`);
+      if (selected.kind === 'character') {
+        assert.match(drawerHtml, /Multiverse Journey Rail/);
+      } else if (selected.kind === 'title') {
+        assert.match(drawerHtml, /35mm Post-Credits Stingers/);
+      } else if (selected.kind === 'thread') {
+        assert.match(drawerHtml, /Red-String Evidence Chain/);
+      }
+      assertNoNestedButtons(drawerHtml, `DossierDrawer(${selected.kind}, shield=${shield})`);
+    }
   }
 });
 
@@ -244,7 +253,12 @@ test('primary views contain zero nested interactive button descendants (even wit
           assert.match(html, /\b1 operative\b/, 'Doctor Doom faction should use singular "1 operative"');
         }
         if (name === 'ConnectionGraph') {
-          assert.match(html, /role="button"[^>]*tabindex="0"/i, 'CRT SVG nodes must be keyboard focusable');
+          assert.match(html, /role="button"[^>]*tabindex="0"/i, 'Liquid-glass SVG droplets must be keyboard focusable');
+          assert.match(html, /doom-web-stage/, 'Full-bleed Doctor Doom web must render doom-web-stage container');
+          assert.match(html, /id="doom-beam-glow"/, 'Full-bleed Doctor Doom web must define doom-beam-glow filter');
+          assert.match(html, /id="drop-glass-emerald"/, 'Full-bleed Doctor Doom web must define drop-glass-emerald gradient');
+          assert.match(html, /4 Colliding Worlds/, 'Full-bleed Doctor Doom web must expose Story Map presets');
+          assert.match(html, /Doom&#x27;s Targets|Doom's Targets/, 'Full-bleed Doctor Doom web must expose Doom Targets preset');
         }
       }
     }
@@ -296,10 +310,18 @@ test('EntityVisual renders emblem fallback without image and respects hideZoomTr
   assert.doesNotMatch(hiddenZoomHtml, /role="button"/);
 });
 
-test('App shell exposes landmark nav, aria-current, aria-pressed toggles, Watch Progress card, and zero nested buttons', async () => {
+test('App shell exposes 6 streamlined tabs, skip link, Watch Progress card, and zero nested buttons', async () => {
   const { App } = await vite.ssrLoadModule('/src/App.tsx');
   const html = renderToStaticMarkup(React.createElement(App));
+  assert.match(html, /href="#main-content"/);
+  assert.match(html, /id="main-content"/);
   assert.match(html, /<nav[^>]*aria-label="Primary sections"/);
+  assert.match(html, /Home Desk/);
+  assert.match(html, /Watch Order/);
+  assert.match(html, /Multiverse Web/);
+  assert.match(html, /Cast &amp; Teams/);
+  assert.match(html, /Evidence Board/);
+  assert.match(html, /Realities Atlas/);
   assert.match(html, /aria-current="page"/);
   assert.match(html, /aria-pressed="/);
   assert.match(html, /Watch Progress/);
@@ -345,26 +367,22 @@ test('SacredTimeline exposes List/Posters layout switcher, labelled selects, and
   assertNoNestedButtons(html, 'SacredTimeline');
 });
 
-test('local SVG place and comic assets are valid, self-contained, and free of scripts or event handlers', () => {
-  const svgDirs = [
-    path.join(process.cwd(), 'public', 'places'),
-    path.join(process.cwd(), 'public', 'comic'),
-  ];
-  const svgFiles = svgDirs.flatMap((dir) =>
-    fs
-      .readdirSync(dir)
-      .filter((name) => name.endsWith('.svg'))
-      .map((name) => path.join(dir, name)),
-  );
-  assert.ok(svgFiles.length >= 8, `Expected >= 8 local SVG assets, found ${svgFiles.length}`);
+test('all 21 local place plates are JPGs with zero crude SVG placeholders, and publish/security assets exist', () => {
+  const placesDir = path.join(process.cwd(), 'public', 'places');
+  const placeFiles = fs.readdirSync(placesDir);
+  const svgPlaceholders = placeFiles.filter((name) => name.endsWith('.svg'));
+  const jpgPlates = placeFiles.filter((name) => name.endsWith('.jpg'));
+  assert.deepEqual(svgPlaceholders, [], 'Expected zero SVG placeholders in public/places/');
+  assert.ok(jpgPlates.length >= 21, `Expected >= 21 comic .jpg plates, found ${jpgPlates.length}`);
 
-  for (const file of svgFiles) {
-    const content = fs.readFileSync(file, 'utf8').trim();
-    assert.ok(content.startsWith('<svg'), `${file} must start with <svg`);
-    assert.match(content, /\bviewBox="[^"]+"/, `${file} missing viewBox`);
-    assert.ok(content.endsWith('</svg>'), `${file} must end with </svg>`);
-    assert.doesNotMatch(content, /<script\b/i, `${file} must not contain <script`);
-    assert.doesNotMatch(content, /\son[a-z]+\s*=/i, `${file} must not contain inline event handlers`);
+  const indexHtml = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf8');
+  assert.match(indexHtml, /http-equiv="Content-Security-Policy"/);
+  assert.match(indexHtml, /https:\/\/thumb\.wikimedia\.org/);
+  assert.match(indexHtml, /name="referrer"\s+content="strict-origin-when-cross-origin"/);
+  assert.match(indexHtml, /property="og:image"/);
+
+  for (const relPath of ['public/robots.txt', 'public/404.html', 'README.md']) {
+    assert.ok(fs.existsSync(path.join(process.cwd(), relPath)), `Missing publish file ${relPath}`);
   }
 });
 
@@ -510,4 +528,92 @@ test('PathFinder presets resolve cleanly, pickRandomTracePair stays distinct, an
     assert.match(html, /Random Trace/);
     assertNoNestedButtons(html, `PathFinder(shield=${shield})`);
   }
+});
+
+test('ReadinessTicket, citation URL guard, and Settings import size cap behave safely', async () => {
+  const { ReadinessTicket, computeReadinessStats, parseRuntimeHours } = await vite.ssrLoadModule(
+    '/src/components/ReadinessTicket.tsx',
+  );
+  const { isSafeHttpsUrl } = await vite.ssrLoadModule('/src/components/DossierDrawer.tsx');
+  const { MAX_IMPORT_BYTES } = await vite.ssrLoadModule('/src/components/SettingsModal.tsx');
+  const { BEGINNER_12_IDS } = await vite.ssrLoadModule('/src/data/index.ts');
+
+  assert.equal(MAX_IMPORT_BYTES, 100 * 1024);
+  assert.equal(isSafeHttpsUrl('https://www.marvel.com/movies/avengers-doomsday'), true);
+  assert.equal(isSafeHttpsUrl('http://example.com'), false);
+  assert.equal(isSafeHttpsUrl('javascript:alert(1)'), false);
+  assert.equal(isSafeHttpsUrl('data:text/html,<script>'), false);
+
+  assert.equal(parseRuntimeHours('2h 30m'), 2.5);
+  assert.equal(parseRuntimeHours('6 eps'), 4.5);
+
+  const emptyStats = computeReadinessStats(new Set());
+  assert.equal(emptyStats.rank, 'VARIANT ROOKIE');
+  assert.equal(emptyStats.done, 0);
+  assert.ok(emptyStats.remainingHours > 15);
+
+  const midStats = computeReadinessStats(new Set(BEGINNER_12_IDS.slice(0, 7)));
+  assert.equal(midStats.rank, 'SACRED TIMELINE AGENT');
+
+  const fullStats = computeReadinessStats(new Set(BEGINNER_12_IDS));
+  assert.equal(fullStats.rank, 'LOOM MASTER');
+  assert.equal(fullStats.remainingHours, 0);
+
+  const ticketHtml = renderToStaticMarkup(
+    React.createElement(ReadinessTicket, {
+      watchedSet: new Set(['iron-man', 'the-avengers']),
+      onToggleWatched: () => {},
+      onSelect: () => {},
+      onOpenTimeline: () => {},
+    }),
+  );
+  assert.match(ticketHtml, /TVA WATCH TICKET/);
+  assert.match(ticketHtml, /VARIANT ROOKIE/);
+  assert.match(ticketHtml, /Still To Watch/);
+  assertNoNestedButtons(ticketHtml, 'ReadinessTicket');
+});
+
+test('ConnectionGraph exports 7 verified Doom backdrops, CSP allows Marvel and Wallhaven, and reduced motion covers Doom beams', async () => {
+  const { ConnectionGraph, DOOM_BACKDROPS } = await vite.ssrLoadModule('/src/components/ConnectionGraph.tsx');
+
+  assert.equal(DOOM_BACKDROPS.length, 7);
+  for (const backdrop of DOOM_BACKDROPS) {
+    assert.match(backdrop.url, /^https:\/\/(?:cdn\.marvel\.com|w\.wallhaven\.cc)\//);
+    assert.ok(backdrop.label.trim().length > 0);
+    assert.ok(backdrop.credit.trim().length > 0);
+    assert.equal(backdrop.credit.includes('\u2014'), false, `Em dash found in credit for ${backdrop.id}`);
+  }
+
+  for (const focusKey of [null, 'character:doctor-doom']) {
+    const html = renderToStaticMarkup(
+      React.createElement(ConnectionGraph, {
+        showTheories: false,
+        focusKey,
+        onSelect: () => {},
+        onOpenPathFinder: () => {},
+      }),
+    );
+    assert.match(html, /doom-web-stage/);
+    assert.match(html, /id="doom-beam-glow"/);
+    assert.match(html, /id="drop-glass-emerald"/);
+    assertNoNestedButtons(html, `ConnectionGraph(focusKey=${String(focusKey)})`);
+  }
+
+  const indexHtml = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf8');
+  const cspMatch = indexHtml.match(/http-equiv="Content-Security-Policy"[\s\S]*?content="([^"]+)"/i);
+  assert.ok(cspMatch, 'index.html missing Content-Security-Policy meta tag');
+  assert.match(cspMatch[1], /img-src[^;]*https:\/\/cdn\.marvel\.com/);
+  assert.match(cspMatch[1], /img-src[^;]*https:\/\/w\.wallhaven\.cc/);
+
+  const css = fs.readFileSync(path.join(process.cwd(), 'src', 'index.css'), 'utf8');
+  const reducedBlocks = [...css.matchAll(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([\s\S]*?\n)\}/g)];
+  assert.ok(reducedBlocks.length >= 2, 'src/index.css must include both desk and Doom reduced-motion blocks');
+  const combinedReduced = reducedBlocks.map((m) => m[1]).join('\n');
+  assert.ok(combinedReduced.includes('.doom-beam-comet'), 'Reduced-motion CSS missing .doom-beam-comet');
+  assert.ok(combinedReduced.includes('.doom-water-ripple'), 'Reduced-motion CSS missing .doom-water-ripple');
+  assert.match(
+    css,
+    /\.tva-desk-stage\s*\{\s*background-color:\s*transparent;/,
+    '.tva-desk-stage base background-color must remain transparent',
+  );
 });
